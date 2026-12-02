@@ -4,6 +4,18 @@ Aplikasi web untuk UMKM makanan-minuman: menghitung **HPP per produk** dari rese
 
 Karya untuk TECHCOMFEST 2027. Data contoh di aplikasi berlabel **DUMMY** (ilustrasi, bukan data pasar).
 
+## Tampilan
+
+| Dashboard | Efek Domino Harga |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Dampak harga](docs/screenshots/dampak-harga.png) |
+| **Resep & HPP** | **Simulasi** |
+| ![Detail produk](docs/screenshots/detail-produk.png) | ![Simulasi](docs/screenshots/simulasi.png) |
+| **Landing** | **Ponsel (390 px)** |
+| ![Landing](docs/screenshots/landing.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard ponsel" width="260"> |
+
+Semua data pada tangkapan layar berlabel DUMMY.
+
 ## Isi monorepo
 
 ```

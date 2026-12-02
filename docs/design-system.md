@@ -37,6 +37,13 @@ Rupiah `Rp7.675`, persen satu-dua desimal dengan koma (`4,72%`), tanggal `26 Nov
 - Ponsel < 768 px: navigasi bawah lima tombol (Beranda, Produk, Bahan, Dampak, Lainnya); tombol simpan resep menempel di bawah.
 - Jarak kelipatan 8 px, radius kartu 12 px.
 
+## Kedalaman dan gerak
+
+- **Bayangan**: `shadow-card` untuk kartu biasa, `shadow-lift` saat kartu yang dapat diklik disorot (`card-hover`, naik 2 px), `shadow-glow` untuk tombol utama.
+- **Latar**: `bg-ocean` (gradien Laut Dalam dengan rona Arus dan Emas) untuk sidebar, hero dashboard, dan panel ajakan; `bg-buih-soft` untuk latar halaman aplikasi.
+- **Sudut**: kartu 16 px, tombol dan input 12 px, hero 24 px.
+- **Gerak**: halaman muncul dengan `animate-fade-up`, daftar dengan `stagger` (jeda 60 ms per item), batang progres dengan `animate-grow-x`, skeleton dengan shimmer. Tombol mengecil 3% saat ditekan. Semua gerak dimatikan bila pengguna memilih `prefers-reduced-motion`.
+
 ## Komponen khas
 
 | Komponen | Berkas | Perilaku |
@@ -47,6 +54,10 @@ Rupiah `Rp7.675`, persen satu-dua desimal dengan koma (`4,72%`), tanggal `26 Nov
 | Kartu Dampak | `components/takar/impact-card.tsx` | HPP dan margin lama ke baru, perubahan status, harga saran, tombol terapkan |
 | Penggeser Simulasi | `components/takar/simulation.tsx` | Persen perubahan tiap bahan, hasil diperbarui setelah jeda 300 ms |
 | Kartu Ringkasan | `components/takar/summary-cards.tsx` | Jumlah Sehat/Tipis/Rugi, dapat diklik ke daftar terfilter |
+
+- **Hero dashboard**: sapaan sesuai jam, batang komposisi status (Sehat, Tipis, Rugi, Belum ada resep), laba kotor dan omzet 30 hari, serta dua aksi cepat.
+- **Batang margin** (`MarginBar`): margin produk sebagai batang horizontal berwarna status dengan penanda emas di posisi target.
+- **Grafik laba per produk**: batang horizontal laba kotor 30 hari dengan label nilai.
 
 ## Keadaan layar
 
