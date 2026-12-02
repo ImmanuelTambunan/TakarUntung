@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description:
     "Aplikasi web untuk UMKM makanan-minuman: hitung HPP per produk, tetapkan harga, dan lihat seketika produk mana yang berubah dari untung menjadi rugi saat harga bahan naik.",
   icons: { icon: "/icon.svg" },
+  // Karya lomba: jangan diindeks mesin pencari selama masa penjurian.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

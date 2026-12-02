@@ -4,6 +4,19 @@ Aplikasi web untuk UMKM makanan-minuman: menghitung **HPP per produk** dari rese
 
 Karya untuk TECHCOMFEST 2027. Data contoh di aplikasi berlabel **DUMMY** (ilustrasi, bukan data pasar).
 
+## Sub-tema dan SDG
+
+Web Application Competition TECHCOMFEST 2027, **Sub-Tema 2: Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)**, mendukung **SDG 8: Decent Work and Economic Growth**.
+
+| Fokus sub-tema | Di TakarUntung |
+|---|---|
+| Meningkatkan efisiensi operasional | HPP per produk dihitung otomatis dari resep; satu catatan harga beli menghitung ulang semua produk (Efek Domino Harga). |
+| Memperluas akses pasar | Biaya platform (potongan aplikasi pesan-antar/marketplace) masuk ke rumus laba dan harga saran, jadi produk aman dijual online. |
+| Pekerjaan layak | Menit kerja x tarif tenaga dihitung sebagai modal; halaman Pengaturan menampilkan padanan upah per jam dan per hari. |
+| Pertumbuhan yang inklusif | Bahasa Indonesia, mobile-first (360 px), rumus terbuka, akun staf dengan akses terbatas. |
+
+Masalah yang dijawab: pelaku UMKM sering hanya menghitung bahan baku, menahan harga jual saat bahan naik, dan tidak sadar sebagian produk sudah rugi.
+
 ## Tampilan
 
 | Dashboard | Efek Domino Harga |
@@ -98,6 +111,13 @@ Base URL `/api/v1`, JSON, token `Authorization: Bearer <token>`. Sukses `{"data"
 
 - API: set `APP_ENV=production`, `CORS_ORIGINS=https://domain-frontend-anda`, dan kredensial `DB_*` lewat variabel lingkungan. Build: `go build -o takaruntung-api ./cmd/server`. Migrasi berjalan otomatis saat server mulai.
 - Web: set `NEXT_PUBLIC_API_URL=https://domain-api-anda/api/v1` sebelum `npm run build`.
+
+## Aset dan lisensi
+
+- Logo, ilustrasi dasar laut, dan indikator Kedalaman Margin dibuat sendiri oleh tim (SVG di kode).
+- Ikon: [Lucide](https://lucide.dev) (lisensi ISC).
+- Huruf: Inter dan Plus Jakarta Sans melalui Fontsource (SIL Open Font License).
+- Grafik: Recharts (MIT). Tidak memakai template situs atau website builder.
 
 ## Tim
 

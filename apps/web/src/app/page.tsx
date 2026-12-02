@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calculator, ChefHat, Waves, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Calculator, ChefHat, Gauge, HandCoins, Smartphone, Store, Waves, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/takar/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { DummyTag, StatusBadge } from "@/components/ui/misc";
@@ -102,6 +102,41 @@ export default function Beranda() {
           </div>
         </section>
 
+        <section className="bg-buih-soft py-20" aria-labelledby="dampak">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-tipis">Economy &amp; Digital Empowerment · SDG 8</p>
+            <h2 id="dampak" className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Menyelam ke inti angka usaha, supaya UMKM tumbuh dengan laba yang nyata.
+            </h2>
+            <p className="mt-3 max-w-2xl text-teks-2">
+              TakarUntung mendigitalkan pekerjaan yang selama ini dikira-kira di buku tulis: menghitung modal, menetapkan harga, dan memantau dampak kenaikan
+              harga bahan. Hasilnya mendukung pekerjaan layak dan pertumbuhan ekonomi lokal.
+            </p>
+            <ul className="stagger mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Pillar
+                icon={Gauge}
+                title="Efisiensi operasional"
+                text="Modal per unit dihitung otomatis dari resep. Satu catatan harga beli memperbarui semua produk tanpa hitung ulang manual."
+              />
+              <Pillar
+                icon={Store}
+                title="Akses pasar yang aman"
+                text="Biaya platform seperti potongan aplikasi pesan-antar ikut dihitung, jadi produk bisa dijual online tanpa diam-diam rugi."
+              />
+              <Pillar
+                icon={HandCoins}
+                title="Pekerjaan layak"
+                text="Menit kerja dan tarif tenaga masuk ke modal. Upah pemilik dan staf ikut tertutup harga jual, bukan dikorbankan."
+              />
+              <Pillar
+                icon={Smartphone}
+                title="Inklusif"
+                text="Berbahasa Indonesia, nyaman di ponsel murah, rumus terbuka, dan dapat dipakai bersama staf dengan akses terbatas."
+              />
+            </ul>
+          </div>
+        </section>
+
         <section className="px-4 pb-20 sm:px-6">
           <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-3xl bg-ocean px-6 py-12 text-white shadow-lift sm:px-10 md:flex-row md:items-center md:justify-between">
             <div className="relative">
@@ -118,7 +153,7 @@ export default function Beranda() {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-garis px-4 py-8 text-sm text-teks-2 sm:flex-row sm:justify-between sm:px-6">
-        <p>TakarUntung · TECHCOMFEST 2027</p>
+        <p>TakarUntung · Web Application Competition TECHCOMFEST 2027 · Sub-Tema Economy &amp; Digital Empowerment</p>
         <Link href="/privasi" className="hover:text-laut">
           Kebijakan privasi
         </Link>
@@ -134,6 +169,18 @@ function HeroStat({ value, label }: { value: string; label: string }) {
       <dd className="font-display text-2xl font-extrabold text-laut">{value}</dd>
       <dd className="text-xs leading-snug text-teks-2">{label}</dd>
     </div>
+  );
+}
+
+function Pillar({ icon: Icon, title, text }: { icon: React.ElementType; title: string; text: string }) {
+  return (
+    <li className="card card-hover p-6">
+      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emas-50 text-tipis ring-1 ring-inset ring-emas/30">
+        <Icon className="h-5 w-5" aria-hidden />
+      </span>
+      <h3 className="mt-4 text-lg font-bold">{title}</h3>
+      <p className="mt-1 text-sm text-teks-2">{text}</p>
+    </li>
   );
 }
 
