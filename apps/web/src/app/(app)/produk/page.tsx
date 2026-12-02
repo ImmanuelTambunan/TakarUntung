@@ -84,12 +84,14 @@ function ProdukList() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-2" aria-hidden />
             <Input className="pl-9" placeholder="Cari produk" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari produk" />
           </div>
-          <Select className="w-36 shrink-0 sm:w-44" value={urut} onChange={(e) => setUrut(e.target.value)} aria-label="Urutkan">
-            <option value="">Nama A-Z</option>
-            <option value="margin_asc">Margin terendah</option>
-            <option value="margin_desc">Margin tertinggi</option>
-            <option value="terbaru">Terbaru</option>
-          </Select>
+          <div className="w-36 shrink-0 sm:w-44">
+            <Select className="text-sm" value={urut} onChange={(e) => setUrut(e.target.value)} aria-label="Urutkan">
+              <option value="">Nama A-Z</option>
+              <option value="margin_asc">Margin terendah</option>
+              <option value="margin_desc">Margin tertinggi</option>
+              <option value="terbaru">Terbaru</option>
+            </Select>
+          </div>
         </div>
       </div>
 

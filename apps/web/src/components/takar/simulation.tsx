@@ -111,7 +111,7 @@ export function Simulation({ produk }: { produk: ProdukDetail }) {
         )}
       </Card>
 
-      <div className="min-w-0 grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-1" aria-live="polite">
+      <div className="min-w-0 grid h-fit grid-cols-2 gap-3 lg:sticky lg:top-20 lg:col-span-2 lg:grid-cols-1" aria-live="polite">
         <ResultCard title="Saat ini" h={q.data?.data.saat_ini ?? produk.hasil} />
         <ResultCard title="Simulasi" h={q.data?.data.simulasi} highlight loading={q.isFetching} base={q.data?.data.saat_ini ?? produk.hasil} />
       </div>
@@ -122,15 +122,15 @@ export function Simulation({ produk }: { produk: ProdukDetail }) {
 function ResultCard({ title, h, highlight, loading, base }: { title: string; h?: Hasil; highlight?: boolean; loading?: boolean; base?: Hasil }) {
   const diff = (a?: number, b?: number) => (a !== undefined && b !== undefined ? a - b : 0);
   return (
-    <Card className={`p-4 ${highlight ? "border-arus ring-1 ring-arus/20" : ""} ${loading ? "opacity-70" : ""}`}>
+    <Card className={`p-4 transition-opacity sm:p-5 ${highlight ? "border-arus bg-gradient-to-br from-arus-50 to-white ring-4 ring-arus/10" : ""} ${loading ? "opacity-70" : ""}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-teks-2">{title}</h3>
+        <h3 className={`text-xs font-bold uppercase tracking-wider ${highlight ? "text-arus" : "text-teks-2"}`}>{title}</h3>
         {h && <StatusBadge status={h.status} />}
       </div>
       {h ? (
         <div className="mt-3 flex items-start gap-3">
           <MarginDepth margin={h.margin} target={h.target_margin} status={h.status} size="sm" showLabel={false} />
-          <dl className="grid flex-1 gap-2 text-sm">
+          <dl className="grid flex-1 grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-xs text-teks-2">Modal (HPP)</dt>
               <dd className="font-semibold tabular">
@@ -146,7 +146,7 @@ function ResultCard({ title, h, highlight, loading, base }: { title: string; h?:
             </div>
             <div>
               <dt className="text-xs text-teks-2">Margin</dt>
-              <dd className="font-display text-xl font-bold tabular text-laut">{persen(h.margin)}</dd>
+              <dd className={`font-display text-2xl font-extrabold tabular ${h.margin < 0 ? "text-rugi" : "text-laut"}`}>{persen(h.margin)}</dd>
             </div>
             <div>
               <dt className="text-xs text-teks-2">Harga saran</dt>
