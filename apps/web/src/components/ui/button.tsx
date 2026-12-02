@@ -6,11 +6,11 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "gold";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-arus text-white hover:bg-arus-700 disabled:bg-arus/50",
-  secondary: "bg-white text-laut border border-garis hover:border-arus hover:text-arus disabled:text-teks-2/50",
+  primary: "bg-arus text-white shadow-sm hover:bg-arus-700 hover:shadow-glow disabled:bg-arus/50 disabled:shadow-none",
+  secondary: "bg-white text-laut border border-garis shadow-sm hover:border-arus hover:text-arus disabled:text-teks-2/50",
   ghost: "text-teks-2 hover:bg-laut/5 hover:text-laut",
   danger: "bg-rugi text-white hover:bg-[#a83333] disabled:bg-rugi/50",
-  gold: "bg-emas text-laut hover:bg-[#e8a933] disabled:bg-emas/50",
+  gold: "bg-emas text-laut shadow-sm hover:bg-[#e8a933] hover:shadow-[0_8px_24px_-8px_rgb(242_184_75/0.7)] disabled:bg-emas/50",
 };
 
 const sizes: Record<Size, string> = {
@@ -20,7 +20,7 @@ const sizes: Record<Size, string> = {
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "") {
-  return `inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${extra}`;
+  return `inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${extra}`;
 }
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {

@@ -12,7 +12,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-xl bg-laut/5 p-1">
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-2xl border border-garis/70 bg-white/70 p-1 shadow-sm backdrop-blur">
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -21,12 +21,12 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.value)}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              active ? "bg-white text-laut shadow-sm" : "text-teks-2 hover:text-laut"
+            className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-all ${
+              active ? "bg-laut text-white shadow-md" : "text-teks-2 hover:bg-buih hover:text-laut"
             }`}
           >
             {t.label}
-            {t.count !== undefined && <span className="ml-1.5 text-xs text-teks-2 tabular">{t.count}</span>}
+            {t.count !== undefined && <span className={`ml-1.5 rounded-full px-1.5 text-xs tabular ${active ? "bg-white/15 text-white" : "bg-laut/5 text-teks-2"}`}>{t.count}</span>}
           </button>
         );
       })}

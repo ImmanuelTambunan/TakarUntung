@@ -21,7 +21,7 @@ const statusIcon: Record<Status, React.ElementType> = {
 export function StatusBadge({ status, className = "" }: { status: Status; className?: string }) {
   const Icon = statusIcon[status];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${statusStyle[status]} ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ring-current/15 ${statusStyle[status]} ${className}`}>
       <Icon className="h-3.5 w-3.5" aria-hidden />
       {statusLabel[status]}
     </span>
@@ -40,15 +40,18 @@ export function PageHeader({
   title,
   description,
   actions,
+  eyebrow,
 }: {
+  eyebrow?: string;
   title: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 animate-fade-up sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold sm:text-[32px] sm:leading-tight">{title}</h1>
+        {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-arus">{eyebrow}</p>}
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-[34px] sm:leading-tight">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-teks-2 sm:text-base">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -57,7 +60,7 @@ export function PageHeader({
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-laut/8 ${className}`} aria-hidden />;
+  return <div className={`skeleton-shimmer rounded-xl ${className}`} aria-hidden />;
 }
 
 /** Kerangka mengikuti bentuk konten saat memuat. */
@@ -83,8 +86,8 @@ export function EmptyState({
   art?: React.ReactNode;
 }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-10 text-center">
-      <div className="mb-4">{art ?? <SeabedArt />}</div>
+    <div className="card flex flex-col items-center px-6 py-12 text-center animate-fade-up">
+      <div className="mb-5 animate-float">{art ?? <SeabedArt />}</div>
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="mt-1 max-w-md text-sm text-teks-2">{description}</p>
       {action && <div className="mt-5">{action}</div>}
