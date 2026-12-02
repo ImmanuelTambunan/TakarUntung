@@ -1,0 +1,60 @@
+# Design System TakarUntung
+
+Arah desain: **"menyelam ke dalam angka"**. Antarmuka tenang seperti laut dalam; satu warna emas hanya muncul pada hal yang berhubungan dengan laba. Semua token didefinisikan di `apps/web/src/app/globals.css` (`@theme` Tailwind CSS 4). Tidak ada template halaman atau pustaka komponen siap pakai; seluruh komponen dibuat sendiri.
+
+## Warna
+
+| Token | Hex | Pemakaian |
+|---|---|---|
+| `laut` | `#0B2A43` | Sidebar, judul, teks penting |
+| `arus` | `#0E7C86` | Aksi utama, tautan, fokus |
+| `buih` | `#F4F8FA` | Latar halaman |
+| `emas` | `#F2B84B` | Penanda target margin, tombol "Terapkan harga saran". Tidak untuk teks kecil |
+| `sehat` | `#1B8F5A` | Status Sehat |
+| `tipis` | `#B7791F` | Status Tipis |
+| `rugi` | `#C73E3E` | Status Rugi, galat |
+| `teks` / `teks-2` | `#12202D` / `#4A5B6B` | Teks utama / sekunder |
+
+Status selalu ditampilkan dengan ikon dan teks (`StatusBadge`), tidak hanya warna.
+
+## Tipografi
+
+- Judul: Plus Jakarta Sans 600-700 (`font-display`)
+- Isi: Inter 400-500
+- Angka: `tabular` (tabular-nums) agar kolom rupiah sejajar
+- Skala: 12, 14, 16, 20, 24, 32 px
+
+Font dipasang lewat paket `@fontsource-variable/*`, jadi tidak bergantung pada CDN.
+
+## Format
+
+Rupiah `Rp7.675`, persen satu-dua desimal dengan koma (`4,72%`), tanggal `26 Nov 2026`. Lihat `src/lib/format.ts`.
+
+## Tata letak
+
+- Desktop ≥ 1024 px: sidebar kiri penuh (Dashboard, Produk, Bahan, Dampak Harga, Penjualan, Pengaturan), bilah atas berisi nama usaha dan pemberitahuan.
+- Tablet 768-1023 px: sidebar ikon saja.
+- Ponsel < 768 px: navigasi bawah lima tombol (Beranda, Produk, Bahan, Dampak, Lainnya); tombol simpan resep menempel di bawah.
+- Jarak kelipatan 8 px, radius kartu 12 px.
+
+## Komponen khas
+
+| Komponen | Berkas | Perilaku |
+|---|---|---|
+| Indikator Kedalaman Margin | `components/takar/margin-depth.tsx` | Kolom air vertikal: makin dalam dan gelap saat margin menipis, garis emas pada target, masuk "palung" merah bila rugi. Punya label teks untuk pembaca layar |
+| Pembangun Resep | `components/takar/recipe-builder.tsx` | Baris bahan, takaran, basis; biaya per batch menjumlah saat mengetik; galat di bawah kolom |
+| Panel Rincian HPP | `components/takar/cost-panel.tsx` | Modal per komponen, laba, margin, harga saran (target dapat diubah), titik impas |
+| Kartu Dampak | `components/takar/impact-card.tsx` | HPP dan margin lama ke baru, perubahan status, harga saran, tombol terapkan |
+| Penggeser Simulasi | `components/takar/simulation.tsx` | Persen perubahan tiap bahan, hasil diperbarui setelah jeda 300 ms |
+| Kartu Ringkasan | `components/takar/summary-cards.tsx` | Jumlah Sehat/Tipis/Rugi, dapat diklik ke daftar terfilter |
+
+## Keadaan layar
+
+- **Kosong**: ilustrasi dasar laut buatan sendiri, satu kalimat, satu tombol langkah berikutnya.
+- **Memuat**: skeleton mengikuti bentuk konten; tombol berputar dan nonaktif agar tidak terkirim ganda.
+- **Galat**: pesan dengan penyebab dan tindakan; galat form di kolom terkait; galat jaringan dengan tombol "Coba lagi".
+- **Sukses**: toast yang menyebut hasil, mis. "Harga minyak goreng disimpan. 3 produk terdampak."
+
+## Aksesibilitas
+
+Label form terhubung ke input (`Field`), tautan "Lompat ke konten", fokus terlihat (`outline` arus), dialog memakai `<dialog>` bawaan (Esc dan fokus tertangani), animasi dimatikan bila `prefers-reduced-motion`.
