@@ -1,1 +1,96 @@
 # TakarUntung
+
+Aplikasi web untuk UMKM makanan-minuman: menghitung **HPP per produk** dari resep, tenaga, overhead, dan kemasan; menetapkan harga; dan melihat seketika produk mana yang berubah dari untung menjadi rugi saat harga bahan naik (**Efek Domino Harga**).
+
+Karya untuk TECHCOMFEST 2027. Data contoh di aplikasi berlabel **DUMMY** (ilustrasi, bukan data pasar).
+
+## Isi monorepo
+
+```
+apps/
+  api/    Go 1.26 + Gin + GORM, MySQL         REST API /api/v1, mesin hitung, migrasi, seeder
+  web/    Next.js 16 + TypeScript + Tailwind  antarmuka pengguna
+docs/     analisis sistem, design system, skrip demo
+.github/  CI: vet + test API (MySQL), lint + typecheck + build web
+```
+
+## Menjalankan di Laragon (Windows)
+
+Kebutuhan: [Laragon](https://laragon.org) (MySQL 8), [Go 1.26+](https://go.dev/dl/), [Node.js 22+](https://nodejs.org).
+
+1. **Nyalakan MySQL.** Buka Laragon, klik **Start All**. MySQL bawaan Laragon memakai user `root` tanpa kata sandi di port `3306`.
+2. **Buat basis data.** Klik **Database** di Laragon (HeidiSQL), lalu jalankan:
+   ```sql
+   CREATE DATABASE takaruntung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   Atau dari Terminal Laragon: `mysql -u root -e "CREATE DATABASE takaruntung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"`
+3. **Jalankan API.**
+   ```bash
+   cd apps/api
+   copy .env.example .env        # macOS/Linux: cp .env.example .env
+   go run ./cmd/seed fresh       # migrasi + data demo DUMMY
+   go run ./cmd/server           # http://localhost:8080/api/v1
+   ```
+   Cek: buka http://localhost:8080/api/v1/health, harus berisi `"status":"ok"`.
+4. **Jalankan web** (terminal kedua).
+   ```bash
+   cd apps/web
+   copy .env.example .env.local  # macOS/Linux: cp .env.example .env.local
+   npm install
+   npm run dev                   # http://localhost:3000
+   ```
+5. Masuk dengan akun demo.
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Pemilik | `sari@contoh.id` | `rahasia123` |
+| Staf | `dimas@contoh.id` | `rahasia123` |
+
+Bila MySQL Laragon Anda memakai kata sandi atau port lain, ubah `DB_*` di `apps/api/.env`.
+
+### Perintah berguna
+
+| Perintah (di `apps/api`) | Fungsi |
+|---|---|
+| `go run ./cmd/migrate` | Jalankan migrasi yang belum dijalankan |
+| `go run ./cmd/migrate fresh` | Hapus semua tabel lalu migrasi ulang |
+| `go run ./cmd/seed` | Buat ulang usaha demo (tanpa menghapus usaha lain) |
+| `go test ./internal/costing/` | Uji unit mesin hitung (tanpa basis data) |
+| `TEST_DB_DATABASE=takaruntung_test go test ./...` | Uji unit + integrasi API (basis data uji dihapus dan dibuat ulang) |
+
+| Perintah (di `apps/web`) | Fungsi |
+|---|---|
+| `npm run dev` | Server pengembangan |
+| `npm run build && npm start` | Build dan jalankan produksi |
+| `npm run lint` / `npm run typecheck` | Pemeriksaan kode |
+
+## Fitur
+
+Semua 13 fitur Must Have PRD, ditambah Should Have penjualan, laba aktual, insight, titik impas, notifikasi, akun staf, dan ekspor CSV.
+
+- **Resep dan HPP lengkap**: bahan, tenaga (menit × tarif), overhead, kemasan, biaya platform, dengan rincian per komponen.
+- **Harga saran**: `HPP / (1 − target margin − biaya platform)`, dibulatkan ke atas ke kelipatan Rp500.
+- **Efek Domino Harga**: mencatat harga beli baru langsung menghitung ulang semua produk yang memakainya; produk yang berubah menjadi rugi tampil paling atas.
+- **Simulasi bagaimana-kalau**: penggeser persen harga bahan tanpa mengubah data.
+- **Dashboard kesehatan margin** dengan **Indikator Kedalaman Margin**.
+
+Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-sistem.md). Token warna dan komponen ada di [docs/design-system.md](docs/design-system.md). Alur demo ada di [docs/skrip-demo.md](docs/skrip-demo.md).
+
+## API ringkas
+
+Base URL `/api/v1`, JSON, token `Authorization: Bearer <token>`. Sukses `{"data": ..., "meta": ...}`, galat `{"message", "code", "errors"}`. Mengakses data usaha lain selalu 404.
+
+`POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET,PUT /usaha` · `GET,POST /bahan` · `GET,PUT,DELETE /bahan/{id}` · `GET,POST /bahan/{id}/harga` · `GET,POST /produk` · `GET,PUT,DELETE /produk/{id}` · `PUT /produk/{id}/resep` · `GET /produk/{id}/rekomendasi-harga` · `POST /produk/{id}/simulasi` · `GET /produk/{id}/hpp-riwayat` · `GET /dampak` · `GET,POST /penjualan` · `DELETE /penjualan/{id}` · `GET /dashboard/ringkasan` · `GET /dashboard/insight` · `GET /notifikasi` · `PATCH /notifikasi/{id}/baca` · `GET,POST /staf` · `DELETE /staf/{id}` · `GET /laporan/produk.csv` · `DELETE /akun`
+
+## Produksi
+
+- API: set `APP_ENV=production`, `CORS_ORIGINS=https://domain-frontend-anda`, dan kredensial `DB_*` lewat variabel lingkungan. Build: `go build -o takaruntung-api ./cmd/server`. Migrasi berjalan otomatis saat server mulai.
+- Web: set `NEXT_PUBLIC_API_URL=https://domain-api-anda/api/v1` sebelum `npm run build`.
+
+## Tim
+
+| Anggota | Peran |
+|---|---|
+| Immanuel Tambunan | Project Manager, Full Stack: struktur proyek, integrasi, dokumentasi |
+| Josua | System Analyst, Backend: skema basis data, API Go, analisis sistem |
+| Silvia | UI/UX Designer, Frontend: design system, komponen, halaman |
