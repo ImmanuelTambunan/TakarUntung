@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Boxes, CookingPot, Lightbulb, ListChecks, Waves } from "lucide-react";
+import { ArrowRight, Boxes, CookingPot, Lightbulb, ListChecks, Wallet, Waves } from "lucide-react";
 import { api } from "@/lib/api";
 import type { InsightResponse, Ringkasan } from "@/lib/types";
 import { angka, persen, rupiah, tanggalWaktu } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
-import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from "@/components/ui/misc";
+import { Card, EmptyState, ErrorState, PageHeader, SeabedArt, Skeleton, StatusBadge } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
 import { SummaryCards } from "@/components/takar/summary-cards";
 import { MarginDepth } from "@/components/takar/margin-depth";
 import { ImpactCard } from "@/components/takar/impact-card";
+import { DashboardHero } from "@/components/takar/dashboard-hero";
+import { MarginBar } from "@/components/takar/margin-bar";
+import { ProfitBarChart } from "@/components/takar/charts";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -34,70 +37,117 @@ export default function DashboardPage() {
   }
 
   const target = d.usaha.target_margin;
+  const tot = ins.data?.data.total;
   return (
     <>
-      <PageHeader
-        title="Kesehatan margin"
-        description={`${d.jumlah_produk} produk aktif · target margin ${persen(target, 0)}`}
-        actions={<ButtonLink href="/bahan" variant="secondary">Catat harga bahan</ButtonLink>}
+      <DashboardHero
+        nama={sapa ?? ""}
+        counts={d.status}
+        total={d.jumlah_produk}
+        target={target}
+        laba={ins.isLoading ? undefined : (tot?.laba ?? 0)}
+        omzet={ins.isLoading ? undefined : (tot?.omzet ?? 0)}
+        isOwner
       />
-      <SummaryCards counts={d.status} />
-      {d.status.belum_ada_resep > 0 && (
-        <p className="mt-3 text-sm text-teks-2">
-          {d.status.belum_ada_resep} produk belum punya resep.{" "}
-          <Link href="/produk?status=belum_ada_resep" className="font-medium text-arus hover:underline">
-            Lengkapi resepnya
-          </Link>
-        </p>
-      )}
+
+      <div className="mt-6">
+        <SummaryCards counts={d.status} />
+        {d.status.belum_ada_resep > 0 && (
+          <p className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-garis bg-white/60 px-3 py-2 text-sm text-teks-2">
+            <ListChecks className="h-4 w-4 shrink-0 text-arus" aria-hidden />
+            <span>
+              {d.status.belum_ada_resep} produk belum punya resep.{" "}
+              <Link href="/produk?status=belum_ada_resep" className="font-semibold text-arus hover:underline">
+                Lengkapi resepnya
+              </Link>
+            </span>
+          </p>
+        )}
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <Card className="min-w-0 p-4 sm:p-5 lg:col-span-3">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">5 margin terendah</h2>
-            <Link href="/produk?urut=margin_asc" className="text-sm font-medium text-arus hover:underline">
-              Semua produk
-            </Link>
-          </div>
-          <ul className="divide-y divide-garis">
-            {d.margin_terendah.map((p) => (
-              <li key={p.id}>
-                <Link href={`/produk/${p.id}`} className="flex items-center gap-4 py-3 hover:bg-buih/60 sm:px-2">
-                  <MarginDepth margin={p.margin} target={p.target_margin_efektif} status={p.status} size="sm" showLabel={false} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-laut">{p.nama}</span>
-                    <span className="text-xs text-teks-2 tabular">
-                      Modal {rupiah(p.hpp)} · jual {rupiah(p.harga_jual)} · laba {rupiah(p.laba_per_unit)}
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
+          <Card className="p-4 sm:p-6">
+            <SectionTitle
+              title="Margin terendah"
+              sub={`Diurutkan dari yang paling tipis · garis emas = target ${persen(target, 0)}`}
+              href="/produk?urut=margin_asc"
+              link="Semua produk"
+            />
+            <ul className="stagger mt-2 divide-y divide-garis/70">
+              {d.margin_terendah.map((p, i) => (
+                <li key={p.id}>
+                  <Link href={`/produk/${p.id}`} className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-buih sm:gap-4">
+                    <span className="hidden w-5 text-center font-display text-sm font-bold text-teks-2/60 sm:block">{i + 1}</span>
+                    <MarginDepth margin={p.margin} target={p.target_margin_efektif} status={p.status} size="sm" showLabel={false} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate font-semibold text-laut group-hover:text-arus">{p.nama}</span>
+                        <span className="font-display font-bold tabular text-laut">{persen(p.margin)}</span>
+                      </span>
+                      <span className="my-1.5 block">
+                        <MarginBar margin={p.margin} target={p.target_margin_efektif} status={p.status} />
+                      </span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs text-teks-2 tabular">
+                          Modal {rupiah(p.hpp)} · jual {rupiah(p.harga_jual)} · laba {rupiah(p.laba_per_unit)}
+                        </span>
+                        <StatusBadge status={p.status} className="shrink-0" />
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex flex-col items-end gap-1">
-                    <span className="font-semibold tabular text-laut">{persen(p.margin)}</span>
-                    <StatusBadge status={p.status} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
 
-        <div className="min-w-0 flex flex-col gap-6 lg:col-span-2">
+          <Card className="p-4 sm:p-6">
+            <SectionTitle title="Laba kotor per produk" sub="30 hari terakhir, dari penjualan tercatat" href="/penjualan" link="Penjualan" />
+            {ins.isLoading ? (
+              <Skeleton className="mt-3 h-48" />
+            ) : (ins.data?.data.per_produk.length ?? 0) === 0 ? (
+              <p className="mt-3 rounded-xl bg-buih px-4 py-6 text-center text-sm text-teks-2">
+                Belum ada penjualan.{" "}
+                <Link href="/penjualan" className="font-semibold text-arus hover:underline">
+                  Catat penjualan pertama
+                </Link>{" "}
+                untuk melihat produk mana yang paling menghasilkan.
+              </p>
+            ) : (
+              <div className="mt-3">
+                <ProfitBarChart rows={ins.data!.data.per_produk} />
+              </div>
+            )}
+          </Card>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <InsightPanel data={ins.data?.data} loading={ins.isLoading} />
         </div>
       </div>
 
       <section className="mt-8" aria-labelledby="dampak-terbaru">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="dampak-terbaru" className="text-lg font-semibold">
+          <h2 id="dampak-terbaru" className="flex items-center gap-2 text-lg font-bold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-arus-50 text-arus">
+              <Waves className="h-4 w-4" aria-hidden />
+            </span>
             Dampak harga terbaru
           </h2>
-          <Link href="/dampak" className="text-sm font-medium text-arus hover:underline">
-            Semua dampak
+          <Link href="/dampak" className="inline-flex items-center gap-1 text-sm font-semibold text-arus hover:underline">
+            <span className="hidden sm:inline">Semua dampak</span><span className="sm:hidden">Semua</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </div>
         {d.dampak_terbaru.length === 0 ? (
-          <Card className="flex items-center gap-4 p-5 text-sm text-teks-2">
-            <Waves className="h-6 w-6 text-arus" aria-hidden />
-            Belum ada perubahan harga bahan. Saat Anda mencatat harga beli baru, produk yang terdampak muncul di sini.
+          <Card className="flex flex-col items-start gap-4 p-5 text-sm text-teks-2 sm:flex-row sm:items-center">
+            <SeabedArt className="h-14 w-24 shrink-0" />
+            <span className="flex-1">
+              <strong className="block text-laut">Belum ada perubahan harga bahan.</strong>
+              Saat Anda mencatat harga beli baru, produk yang terdampak dan margin barunya muncul di sini.
+            </span>
+            <ButtonLink href="/bahan" variant="secondary" size="sm">
+              Catat harga baru
+            </ButtonLink>
           </Card>
         ) : (
           <div className="flex flex-col gap-4">
@@ -127,8 +177,13 @@ function InsightPanel({ data, loading }: { data?: InsightResponse; loading: bool
   if (!data) return null;
   return (
     <>
-      <Card className="p-4 sm:p-5">
-        <h2 className="text-lg font-semibold">Laba aktual 30 hari</h2>
+      <Card className="p-4 sm:p-6">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas-50 text-tipis">
+            <Wallet className="h-4 w-4" aria-hidden />
+          </span>
+          Laba aktual 30 hari
+        </h2>
         {data.total.jumlah === 0 ? (
           <p className="mt-2 text-sm text-teks-2">
             Belum ada penjualan tercatat.{" "}
@@ -147,24 +202,38 @@ function InsightPanel({ data, loading }: { data?: InsightResponse; loading: bool
               <dt className="text-xs text-teks-2">Terjual</dt>
               <dd className="font-display text-2xl font-bold tabular text-laut">{angka(data.total.jumlah)}</dd>
             </div>
-            <div className="col-span-2 rounded-lg bg-buih px-3 py-2 text-sm">
-              Setelah biaya tetap {rupiah(data.total.biaya_tetap_periode)}:{" "}
-              <strong className={`tabular ${data.total.laba_bersih < 0 ? "text-rugi" : "text-sehat"}`}>{rupiah(data.total.laba_bersih)}</strong>
+            <div
+              className={`col-span-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm ${
+                data.total.laba_bersih < 0 ? "bg-rugi-50" : "bg-sehat-50"
+              }`}
+            >
+              <span className="text-teks-2">
+                Laba bersih
+                <span className="block text-xs">setelah biaya tetap {rupiah(data.total.biaya_tetap_periode)}</span>
+              </span>
+              <strong className={`whitespace-nowrap font-display text-lg tabular ${data.total.laba_bersih < 0 ? "text-rugi" : "text-sehat"}`}>
+                {rupiah(data.total.laba_bersih)}
+              </strong>
             </div>
           </dl>
         )}
       </Card>
-      <Card className="p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Lightbulb className="h-5 w-5 text-emas" aria-hidden /> Insight
+      <Card className="relative overflow-hidden p-4 sm:p-6">
+        <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emas/15 blur-2xl" aria-hidden />
+        <h2 className="relative flex items-center gap-2 text-lg font-bold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas text-laut">
+            <Lightbulb className="h-4 w-4" aria-hidden />
+          </span>
+          Insight
         </h2>
         {data.insight.length === 0 ? (
           <p className="mt-2 text-sm text-teks-2">Belum ada pola yang perlu diwaspadai.</p>
         ) : (
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="stagger relative mt-4 flex flex-col gap-3">
             {data.insight.slice(0, 4).map((i, idx) => (
-              <li key={idx} className="rounded-lg border border-garis p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-teks-2">{i.judul}</p>
+              <li key={idx} className="relative rounded-xl border border-garis/80 bg-gradient-to-br from-emas-50/60 to-white p-3.5 pl-4">
+                <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-emas" aria-hidden />
+                <p className="text-[11px] font-bold uppercase tracking-wider text-tipis">{i.judul}</p>
                 <p className="mt-1 text-sm text-teks">{i.pesan}</p>
                 <Link href={`/produk/${i.produk_id}`} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-arus hover:underline">
                   Buka produk <ArrowRight className="h-3 w-3" aria-hidden />
@@ -194,7 +263,7 @@ function FirstSteps({ langkah }: { langkah: Ringkasan["langkah"] }) {
       />
       <ol className="grid gap-3 md:grid-cols-3">
         {steps.map((s, i) => (
-          <li key={s.title} className={`card flex gap-3 p-4 ${i === next ? "border-arus ring-1 ring-arus/30" : ""}`}>
+          <li key={s.title} className={`card flex gap-3 p-4 ${i === next ? "border-arus ring-4 ring-arus/10" : ""} ${s.done ? "opacity-80" : ""}`}>
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${s.done ? "bg-sehat-50 text-sehat" : "bg-arus-50 text-arus"}`}>
               <s.icon className="h-5 w-5" aria-hidden />
             </span>
@@ -211,10 +280,24 @@ function FirstSteps({ langkah }: { langkah: Ringkasan["langkah"] }) {
   );
 }
 
+function SectionTitle({ title, sub, href, link }: { title: string; sub?: string; href: string; link: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-lg font-bold">{title}</h2>
+        {sub && <p className="text-xs text-teks-2">{sub}</p>}
+      </div>
+      <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-arus hover:underline">
+        {link} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
 function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Memuat dashboard">
-      <Skeleton className="mb-6 h-10 w-64" />
+      <Skeleton className="mb-6 h-56 rounded-3xl" />
       <div className="grid grid-cols-3 gap-3">
         <Skeleton className="h-36" />
         <Skeleton className="h-36" />
