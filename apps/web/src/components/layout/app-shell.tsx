@@ -13,6 +13,7 @@ import {
   Menu,
   ReceiptText,
   Settings,
+  Store,
   Waves,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -61,10 +62,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <div className="min-h-dvh lg:pl-64 md:pl-20">
+    <div className="min-h-dvh bg-buih-soft md:pl-20 lg:pl-64">
       {/* Sidebar: penuh di desktop, ikon saja di tablet */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col bg-laut text-white md:flex lg:w-64">
-        <div className="flex h-16 items-center px-5">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col overflow-hidden bg-ocean text-white md:flex lg:w-64">
+        <SidebarWaves />
+        <div className="relative flex h-16 items-center px-5">
           <span className="hidden lg:block">
             <Wordmark inverted />
           </span>
@@ -72,18 +74,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo inverted />
           </span>
         </div>
-        <nav className="mt-2 flex flex-1 flex-col gap-1 px-3" aria-label="Navigasi utama">
+        <p className="relative mt-4 hidden px-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40 lg:block">Menu</p>
+        <nav className="relative mt-2 flex flex-1 flex-col gap-1 px-3" aria-label="Navigasi utama">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={active(n.href) ? "page" : undefined}
               title={n.label}
-              className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                active(n.href) ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+              className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                active(n.href)
+                  ? "bg-white/12 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
+                  : "text-white/65 hover:translate-x-0.5 hover:bg-white/6 hover:text-white"
               }`}
             >
-              <n.icon className={`h-5 w-5 shrink-0 ${active(n.href) ? "text-emas" : ""}`} aria-hidden />
+              {active(n.href) && <span className="absolute -left-3 top-2 bottom-2 w-1 rounded-r-full bg-emas" aria-hidden />}
+              <n.icon className={`h-5 w-5 shrink-0 transition-colors ${active(n.href) ? "text-emas" : "group-hover:text-white"}`} aria-hidden />
               <span className="hidden lg:inline">{n.label}</span>
             </Link>
           ))}
@@ -93,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <TopBar />
 
-      <main id="konten" className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8">
+      <main id="konten" key={pathname} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 animate-fade-up sm:px-6 md:pb-12 lg:px-8">
         {children}
       </main>
 
@@ -106,17 +112,20 @@ function SidebarFooter() {
   const { user, signOut } = useAuth();
   const router = useRouter();
   return (
-    <div className="border-t border-white/10 p-3">
-      <div className="hidden px-3 pb-2 lg:block">
-        <p className="truncate text-sm font-medium">{user?.nama}</p>
-        <p className="truncate text-xs text-white/60">{user?.role === "owner" ? "Pemilik usaha" : "Staf"}</p>
+    <div className="relative border-t border-white/10 p-3">
+      <div className="mb-1 flex items-center gap-3 px-2 py-2 lg:rounded-xl lg:bg-white/6">
+        <Avatar name={user?.nama ?? ""} />
+        <div className="hidden min-w-0 lg:block">
+          <p className="truncate text-sm font-semibold">{user?.nama}</p>
+          <p className="truncate text-xs text-white/55">{user?.role === "owner" ? "Pemilik usaha" : "Staf"}</p>
+        </div>
       </div>
       <button
         onClick={async () => {
           await signOut();
           router.replace("/masuk");
         }}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 hover:bg-white/5 hover:text-white"
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/65 transition-colors hover:bg-rugi/20 hover:text-white"
         title="Keluar"
       >
         <LogOut className="h-5 w-5" aria-hidden />
@@ -127,16 +136,27 @@ function SidebarFooter() {
 }
 
 function TopBar() {
-  const { usaha, isOwner } = useAuth();
+  const { usaha, user, isOwner } = useAuth();
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-garis bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-garis/70 bg-white/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
         <span className="md:hidden">
-          <Logo className="h-7 w-7" />
+          <Logo className="h-8 w-8" />
         </span>
-        <p className="truncate font-display font-semibold text-laut">{usaha?.nama}</p>
+        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-arus-50 text-arus md:flex" aria-hidden>
+          <Store className="h-4.5 w-4.5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-display font-bold leading-tight text-laut">{usaha?.nama}</span>
+          <span className="hidden text-xs text-teks-2 sm:block">{hariIni()}</span>
+        </span>
       </div>
-      {isOwner && <NotificationBell />}
+      <div className="flex items-center gap-2">
+        {isOwner && <NotificationBell />}
+        <span className="md:hidden">
+          <Avatar name={user?.nama ?? ""} light />
+        </span>
+      </div>
     </header>
   );
 }
@@ -181,19 +201,22 @@ function NotificationBell() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-lg p-2 text-teks-2 hover:bg-buih hover:text-laut"
+        className="relative rounded-xl border border-garis/70 bg-white p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
         aria-label={unread ? `Pemberitahuan, ${unread} belum dibaca` : "Pemberitahuan"}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rugi px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rugi px-1 text-[10px] font-bold text-white ring-2 ring-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 h-4.5 w-4.5 animate-ping rounded-full bg-rugi/40" aria-hidden />
+        )}
       </button>
       {open && (
-        <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-garis bg-white shadow-xl animate-rise">
+        <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-garis bg-white shadow-lift animate-rise">
           <div className="flex items-center justify-between border-b border-garis px-4 py-3">
             <p className="font-display font-semibold text-laut">Pemberitahuan</p>
             {unread > 0 && (
@@ -239,7 +262,7 @@ function BottomNav({ isOwner, active }: { isOwner: boolean; active: (href: strin
     : [NAV[4], NAV[1], { href: "/lainnya", short: "Lainnya", icon: Menu, label: "Lainnya", owner: false }];
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-garis/70 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgb(11_42_67/0.15)] backdrop-blur-xl md:hidden"
       aria-label="Navigasi bawah"
     >
       <ul className="flex">
@@ -250,9 +273,11 @@ function BottomNav({ isOwner, active }: { isOwner: boolean; active: (href: strin
               <Link
                 href={n.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? "text-arus" : "text-teks-2"}`}
+                className={`flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold transition-colors ${on ? "text-arus" : "text-teks-2"}`}
               >
-                <n.icon className="h-5 w-5" aria-hidden />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-all ${on ? "bg-arus-50 scale-100" : "scale-90"}`}>
+                  <n.icon className="h-5 w-5" aria-hidden />
+                </span>
                 {n.short}
               </Link>
             </li>
@@ -260,5 +285,42 @@ function BottomNav({ isOwner, active }: { isOwner: boolean; active: (href: strin
         })}
       </ul>
     </nav>
+  );
+}
+
+function hariIni() {
+  return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+}
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
+function Avatar({ name, light }: { name: string; light?: boolean }) {
+  return (
+    <span
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+        light ? "bg-laut text-white" : "bg-gradient-to-br from-emas to-[#e89a2c] text-laut shadow-[0_0_0_2px_rgb(255_255_255/0.15)]"
+      }`}
+      aria-hidden
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+/** Ornamen gelombang samar di sidebar. */
+function SidebarWaves() {
+  return (
+    <svg className="pointer-events-none absolute inset-x-0 bottom-24 h-40 w-full opacity-[0.12]" viewBox="0 0 256 160" preserveAspectRatio="none" aria-hidden>
+      <path d="M0 40 C40 24 80 56 128 40 S216 24 256 40" fill="none" stroke="white" strokeWidth="1.5" />
+      <path d="M0 80 C40 64 80 96 128 80 S216 64 256 80" fill="none" stroke="white" strokeWidth="1.5" />
+      <path d="M0 120 C40 104 80 136 128 120 S216 104 256 120" fill="none" stroke="#F2B84B" strokeWidth="1.5" strokeDasharray="4 6" />
+    </svg>
   );
 }
