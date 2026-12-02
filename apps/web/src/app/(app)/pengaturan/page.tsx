@@ -1,0 +1,246 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Trash2, UserPlus } from "lucide-react";
+import { api, ApiError } from "@/lib/api";
+import type { User, Usaha } from "@/lib/types";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Field, Input, Select, toNum } from "@/components/ui/field";
+import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
+import { Modal } from "@/components/ui/modal";
+import { useToast } from "@/components/ui/toast";
+
+export default function PengaturanPage() {
+  const { usaha } = useAuth();
+  if (!usaha) return <Skeleton className="h-96" />;
+  return (
+    <>
+      <PageHeader title="Pengaturan usaha" description="Parameter di sini dipakai menghitung modal semua produk." />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="min-w-0 lg:col-span-3">
+          <UsahaForm usaha={usaha} />
+        </div>
+        <div className="min-w-0 flex flex-col gap-6 lg:col-span-2">
+          <StafCard />
+          <DataCard />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function UsahaForm({ usaha }: { usaha: Usaha }) {
+  const { setUsaha } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const jenis = useQuery({
+    queryKey: ["jenis-usaha"],
+    queryFn: () => api.get<{ data: { value: string; label: string }[] }>("/meta/jenis-usaha"),
+    staleTime: Infinity,
+  });
+  const [form, setForm] = useState({
+    nama: usaha.nama,
+    jenis: usaha.jenis,
+    kota: usaha.kota ?? "",
+    target_margin: String(usaha.target_margin),
+    tarif_tenaga_per_menit: String(usaha.tarif_tenaga_per_menit),
+    biaya_tetap_bulanan: String(usaha.biaya_tetap_bulanan),
+    pembulatan_harga: String(usaha.pembulatan_harga),
+  });
+  const save = useMutation({
+    mutationFn: () =>
+      api.put<{ data: Usaha & { produk_dihitung_ulang: number } }>("/usaha", {
+        nama: form.nama,
+        jenis: form.jenis,
+        kota: form.kota,
+        target_margin: toNum(form.target_margin),
+        tarif_tenaga_per_menit: toNum(form.tarif_tenaga_per_menit),
+        biaya_tetap_bulanan: toNum(form.biaya_tetap_bulanan),
+        pembulatan_harga: toNum(form.pembulatan_harga),
+      }),
+    onSuccess: (r) => {
+      setUsaha(r.data);
+      qc.invalidateQueries();
+      toast(r.data.produk_dihitung_ulang > 0 ? `Pengaturan disimpan. ${r.data.produk_dihitung_ulang} produk dihitung ulang.` : "Pengaturan usaha disimpan.");
+    },
+  });
+  const err = save.error instanceof ApiError ? save.error : null;
+  const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+
+  return (
+    <Card className="p-4 sm:p-6">
+      <form
+        className="grid gap-4 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <Field label="Nama usaha" error={err?.field("nama")} className="sm:col-span-2">
+          {(p) => <Input {...p} value={form.nama} onChange={f("nama")} />}
+        </Field>
+        <Field label="Jenis usaha" error={err?.field("jenis")}>
+          {(p) => (
+            <Select {...p} value={form.jenis} onChange={f("jenis")}>
+              {jenis.data?.data.map((j) => (
+                <option key={j.value} value={j.value}>
+                  {j.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Kota" error={err?.field("kota")}>
+          {(p) => <Input {...p} value={form.kota} onChange={f("kota")} />}
+        </Field>
+        <Field label="Target margin bawaan" error={err?.field("target_margin")} help="1-90%. Produk dapat punya target sendiri.">
+          {(p) => <Input {...p} inputMode="decimal" suffix="%" value={form.target_margin} onChange={f("target_margin")} />}
+        </Field>
+        <Field label="Tarif tenaga per menit" error={err?.field("tarif_tenaga_per_menit")} help="Mengubahnya menghitung ulang semua produk.">
+          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.tarif_tenaga_per_menit} onChange={f("tarif_tenaga_per_menit")} />}
+        </Field>
+        <Field label="Biaya tetap bulanan" error={err?.field("biaya_tetap_bulanan")} help="Dipakai untuk titik impas.">
+          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.biaya_tetap_bulanan} onChange={f("biaya_tetap_bulanan")} />}
+        </Field>
+        <Field label="Pembulatan harga saran" error={err?.field("pembulatan_harga")} help="Harga saran dibulatkan ke atas ke kelipatan ini.">
+          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.pembulatan_harga} onChange={f("pembulatan_harga")} />}
+        </Field>
+        <div className="flex justify-end sm:col-span-2">
+          <Button type="submit" loading={save.isPending}>
+            Simpan pengaturan
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function StafCard() {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ nama: "", email: "", password: "" });
+  const list = useQuery({ queryKey: ["staf"], queryFn: () => api.get<{ data: User[] }>("/staf") });
+  const add = useMutation({
+    mutationFn: () => api.post<{ data: User }>("/staf", form),
+    onSuccess: (r) => {
+      toast(`Akun staf ${r.data.nama} dibuat. Staf hanya dapat mencatat penjualan dan melihat daftar produk.`);
+      qc.invalidateQueries({ queryKey: ["staf"] });
+      setForm({ nama: "", email: "", password: "" });
+      setOpen(false);
+    },
+  });
+  const del = useMutation({
+    mutationFn: (id: string) => api.del(`/staf/${id}`),
+    onSuccess: () => {
+      toast("Akun staf dihapus.");
+      qc.invalidateQueries({ queryKey: ["staf"] });
+    },
+  });
+  const err = add.error instanceof ApiError ? add.error : null;
+  return (
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Akun staf</h2>
+        <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+          <UserPlus className="h-4 w-4" aria-hidden /> Tambah
+        </Button>
+      </div>
+      <p className="mt-1 text-sm text-teks-2">Staf dapat mencatat penjualan, tetapi tidak dapat mengubah bahan, resep, harga, atau pengaturan.</p>
+      <ul className="mt-3 divide-y divide-garis">
+        {list.data?.data.map((u) => (
+          <li key={u.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{u.nama}</span>
+              <span className="block truncate text-xs text-teks-2">
+                {u.email} · {u.role === "owner" ? "Pemilik" : "Staf"}
+              </span>
+            </span>
+            {u.role === "staff" && (
+              <button onClick={() => del.mutate(u.id)} className="rounded-lg p-1.5 text-teks-2 hover:bg-rugi-50 hover:text-rugi" aria-label={`Hapus akun ${u.nama}`}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Modal open={open} onClose={() => setOpen(false)} title="Tambah akun staf">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate();
+          }}
+        >
+          <Field label="Nama" error={err?.field("nama")}>
+            {(p) => <Input {...p} value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} />}
+          </Field>
+          <Field label="Email" error={err?.field("email")}>
+            {(p) => <Input {...p} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}
+          </Field>
+          <Field label="Kata sandi awal" error={err?.field("password")} help="Minimal 8 karakter. Sampaikan ke staf secara langsung.">
+            {(p) => <Input {...p} type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />}
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Batal
+            </Button>
+            <Button type="submit" loading={add.isPending}>
+              Buat akun
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </Card>
+  );
+}
+
+function DataCard() {
+  const { signOut } = useAuth();
+  const router = useRouter();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const [teks, setTeks] = useState("");
+  const hapus = useMutation({
+    mutationFn: () => api.del("/akun"),
+    onSuccess: async () => {
+      await signOut();
+      router.replace("/?akun=dihapus");
+    },
+  });
+  return (
+    <Card className="p-4 sm:p-5">
+      <h2 className="text-lg font-semibold">Data dan privasi</h2>
+      <div className="mt-3 flex flex-col gap-2">
+        <Button
+          variant="secondary"
+          onClick={() =>
+            api.download("/laporan/produk.csv", `takaruntung-produk.csv`).then(
+              () => toast("Ringkasan produk diunduh sebagai CSV."),
+              () => toast("Gagal mengunduh CSV.", "error"),
+            )
+          }
+        >
+          <Download className="h-4 w-4" aria-hidden /> Unduh ringkasan produk (CSV)
+        </Button>
+        <Button variant="ghost" className="text-rugi hover:bg-rugi-50 hover:text-rugi" onClick={() => setConfirm(true)}>
+          <Trash2 className="h-4 w-4" aria-hidden /> Hapus akun dan semua data
+        </Button>
+      </div>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Hapus akun dan semua data?" description="Usaha, bahan, produk, resep, penjualan, dan akun staf dihapus permanen.">
+        <Field label='Ketik "HAPUS" untuk melanjutkan'>{(p) => <Input {...p} value={teks} onChange={(e) => setTeks(e.target.value)} />}</Field>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setConfirm(false)}>
+            Batal
+          </Button>
+          <Button variant="danger" disabled={teks !== "HAPUS"} loading={hapus.isPending} onClick={() => hapus.mutate()}>
+            Hapus permanen
+          </Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
