@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Trash2, UserPlus } from "lucide-react";
+import { Download, HandCoins, Trash2, UserPlus } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { User, Usaha } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, toNum } from "@/components/ui/field";
 import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
+import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 
@@ -102,6 +103,7 @@ function UsahaForm({ usaha }: { usaha: Usaha }) {
         <Field label="Tarif tenaga per menit" error={err?.field("tarif_tenaga_per_menit")} help="Mengubahnya menghitung ulang semua produk.">
           {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.tarif_tenaga_per_menit} onChange={f("tarif_tenaga_per_menit")} />}
         </Field>
+        <UpahLayak perMenit={toNum(form.tarif_tenaga_per_menit)} />
         <Field label="Biaya tetap bulanan" error={err?.field("biaya_tetap_bulanan")} help="Dipakai untuk titik impas.">
           {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.biaya_tetap_bulanan} onChange={f("biaya_tetap_bulanan")} />}
         </Field>
@@ -242,5 +244,19 @@ function DataCard() {
         </div>
       </Modal>
     </Card>
+  );
+}
+
+/** Menerjemahkan tarif per menit ke upah per jam dan per hari agar pemilik menilai kelayakannya (SDG 8). */
+function UpahLayak({ perMenit }: { perMenit?: number | null }) {
+  if (!perMenit || perMenit <= 0) return null;
+  return (
+    <div className="flex gap-3 rounded-xl border border-arus/20 bg-arus-50/60 p-3 text-sm sm:col-span-2">
+      <HandCoins className="mt-0.5 h-5 w-5 shrink-0 text-arus" aria-hidden />
+      <p className="text-teks">
+        Setara <strong className="tabular">{rupiah(perMenit * 60)}</strong> per jam atau <strong className="tabular">{rupiah(perMenit * 60 * 8)}</strong> per hari
+        kerja 8 jam. Tenaga Anda dan staf dihitung sebagai modal, jadi upahnya ikut tertutup harga jual. Bandingkan dengan upah minimum daerah Anda.
+      </p>
+    </div>
   );
 }
