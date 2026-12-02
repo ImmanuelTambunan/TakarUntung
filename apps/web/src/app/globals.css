@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/*
+ * Token desain TakarUntung — "menyelam ke dalam angka" (Bab VI PRD).
+ * Laut Dalam untuk struktur, Arus untuk aksi, Emas Laba hanya untuk hal yang berhubungan dengan laba.
+ */
+@theme {
+  --color-laut: #0b2a43;
+  --color-laut-700: #133a59;
+  --color-laut-600: #1d4a6e;
+  --color-arus: #0e7c86;
+  --color-arus-700: #0a646c;
+  --color-arus-50: #e4f3f4;
+  --color-buih: #f4f8fa;
+  --color-garis: #dde6ec;
+  --color-emas: #f2b84b;
+  --color-emas-50: #fdf4e1;
+  --color-sehat: #1b8f5a;
+  --color-sehat-50: #e3f4ec;
+  --color-tipis: #b7791f;
+  --color-tipis-50: #fbf0dc;
+  --color-rugi: #c73e3e;
+  --color-rugi-50: #fbe7e7;
+  --color-teks: #12202d;
+  --color-teks-2: #4a5b6b;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+
+  --animate-rise: rise 220ms ease-out;
+  --animate-sink: sink 900ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sink {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-buih);
+    color: var(--color-teks);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-laut);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-arus);
+    outline-offset: 2px;
+  }
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility card {
+  background: white;
+  border: 1px solid var(--color-garis);
+  border-radius: var(--radius-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
