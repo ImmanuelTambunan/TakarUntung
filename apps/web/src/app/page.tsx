@@ -8,7 +8,8 @@ import { MarginDepth } from "@/components/takar/margin-depth";
 export default function Beranda() {
   return (
     <div className="min-h-dvh bg-white">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-transparent bg-white/70 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Wordmark />
         <nav className="flex items-center gap-2" aria-label="Akun">
           <ButtonLink href="/masuk" variant="ghost">
@@ -16,17 +17,28 @@ export default function Beranda() {
           </ButtonLink>
           <ButtonLink href="/daftar">Daftar</ButtonLink>
         </nav>
+        </div>
       </header>
 
       <main id="konten">
         <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-2 lg:items-center lg:pt-16">
-            <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-arus-50 px-3 py-1 text-sm font-medium text-arus-700">
+          <div className="pointer-events-none absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-arus/10 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -right-32 top-20 h-[28rem] w-[28rem] rounded-full bg-emas/15 blur-3xl" aria-hidden />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#0b2a4314_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+            aria-hidden
+          />
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-2 lg:items-center lg:pt-16">
+            <div className="animate-fade-up">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-arus/20 bg-white/80 px-3 py-1 text-sm font-semibold text-arus-700 shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-arus opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-arus" />
+                </span>
                 Untuk UMKM makanan dan minuman
               </p>
-              <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
-                Tahu laba tiap produk, dan tahu kapan harus menaikkan harga.
+              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">
+                Tahu laba tiap produk, dan tahu <span className="text-gradient-arus">kapan harus menaikkan harga.</span>
               </h1>
               <p className="mt-4 max-w-xl text-lg text-teks-2">
                 TakarUntung menghitung modal per produk (HPP) dari resep, tenaga, overhead, dan kemasan. Saat harga bahan naik, Anda langsung melihat produk mana
@@ -40,17 +52,28 @@ export default function Beranda() {
                   Coba akun demo
                 </ButtonLink>
               </div>
+              <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-garis pt-6">
+                <HeroStat value="4" label="komponen modal dihitung" />
+                <HeroStat value="1 klik" label="semua produk dihitung ulang" />
+                <HeroStat value="0" label="rumus tersembunyi" />
+              </dl>
             </div>
-            <DominoPreview />
+            <div className="relative animate-fade-up [animation-delay:120ms]">
+              <div className="absolute -inset-4 -z-0 rounded-[2rem] bg-gradient-to-br from-arus/20 via-transparent to-emas/25 blur-2xl" aria-hidden />
+              <div className="relative animate-float">
+                <DominoPreview />
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="bg-buih py-16" aria-labelledby="masalah">
+        <section className="bg-buih-soft py-20" aria-labelledby="masalah">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 id="masalah" className="max-w-2xl text-3xl font-bold">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-rugi">Masalahnya</p>
+            <h2 id="masalah" className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
               Harga bahan naik, harga jual ditahan, laba hilang diam-diam.
             </h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="stagger mt-10 grid gap-4 md:grid-cols-3">
               <Fact
                 text="Kenaikan harga plastik hingga 60% menekan margin UMKM, dan sebagian besar pelaku memilih tidak menaikkan harga jual."
                 source="Kementerian UMKM via Bisnis.com, 9 Apr 2026"
@@ -64,12 +87,13 @@ export default function Beranda() {
           </div>
         </section>
 
-        <section className="py-16" aria-labelledby="cara">
+        <section className="py-20" aria-labelledby="cara">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 id="cara" className="text-3xl font-bold">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-arus">Solusinya</p>
+            <h2 id="cara" className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               Cara kerjanya
             </h2>
-            <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <ol className="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Step n={1} icon={ChefHat} title="Susun resep" text="Takaran bahan dan kemasan, menit kerja, dan overhead per batch." />
               <Step n={2} icon={Calculator} title="Lihat HPP lengkap" text="Modal per unit dirinci per komponen, lengkap dengan laba dan margin." />
               <Step n={3} icon={Waves} title="Efek Domino Harga" text="Catat harga beli baru, semua produk yang memakainya dihitung ulang seketika." />
@@ -78,22 +102,22 @@ export default function Beranda() {
           </div>
         </section>
 
-        <section className="bg-laut py-14 text-white">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-white">Rumusnya terbuka, bukan kotak hitam.</h2>
-              <p className="mt-2 max-w-2xl font-mono text-sm text-white/80">
+        <section className="px-4 pb-20 sm:px-6">
+          <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-3xl bg-ocean px-6 py-12 text-white shadow-lift sm:px-10 md:flex-row md:items-center md:justify-between">
+            <div className="relative">
+              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">Rumusnya terbuka, bukan kotak hitam.</h2>
+              <p className="mt-3 max-w-2xl rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-sm leading-relaxed text-white/85">
                 HPP = (bahan + tenaga + overhead) ÷ unit per batch + kemasan · Harga saran = HPP ÷ (1 − target margin − biaya platform)
               </p>
             </div>
-            <ButtonLink href="/daftar" variant="gold" size="lg">
-              Mulai menghitung
+            <ButtonLink href="/daftar" variant="gold" size="lg" className="relative shrink-0">
+              Mulai menghitung <ArrowRight className="h-4 w-4" aria-hidden />
             </ButtonLink>
           </div>
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-teks-2 sm:flex-row sm:justify-between sm:px-6">
+      <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-garis px-4 py-8 text-sm text-teks-2 sm:flex-row sm:justify-between sm:px-6">
         <p>TakarUntung · TECHCOMFEST 2027</p>
         <Link href="/privasi" className="hover:text-laut">
           Kebijakan privasi
@@ -103,9 +127,20 @@ export default function Beranda() {
   );
 }
 
+function HeroStat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <dt className="sr-only">{label}</dt>
+      <dd className="font-display text-2xl font-extrabold text-laut">{value}</dd>
+      <dd className="text-xs leading-snug text-teks-2">{label}</dd>
+    </div>
+  );
+}
+
 function Fact({ text, source }: { text: string; source: string }) {
   return (
-    <figure className="card p-5">
+    <figure className="card card-hover relative p-6">
+      <span className="absolute left-6 top-0 h-1 w-10 rounded-b-full bg-rugi/70" aria-hidden />
       <blockquote className="text-teks">{text}</blockquote>
       <figcaption className="mt-3 text-xs text-teks-2">{source}</figcaption>
     </figure>
@@ -114,11 +149,14 @@ function Fact({ text, source }: { text: string; source: string }) {
 
 function Step({ n, icon: Icon, title, text }: { n: number; icon: React.ElementType; title: string; text: string }) {
   return (
-    <li className="card p-5">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-arus-50 text-arus">
+    <li className="card card-hover group relative overflow-hidden p-6">
+      <span className="pointer-events-none absolute -right-3 -top-6 font-display text-8xl font-extrabold text-laut/[0.04]" aria-hidden>
+        {n}
+      </span>
+      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-arus to-laut text-white shadow-glow transition-transform group-hover:-rotate-6 group-hover:scale-105">
         <Icon className="h-5 w-5" aria-hidden />
       </span>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teks-2">Langkah {n}</p>
+      <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-arus">Langkah {n}</p>
       <h3 className="mt-1 text-lg font-semibold">{title}</h3>
       <p className="mt-1 text-sm text-teks-2">{text}</p>
     </li>
@@ -132,7 +170,7 @@ function DominoPreview() {
     { nama: "Kantong pouch naik", detail: "Rp700 → Rp910 per pcs", hpp: "Rp7.900 → Rp8.110", margin: -0.11, status: "rugi" as const },
   ];
   return (
-    <div className="card relative p-5 shadow-xl shadow-laut/5 sm:p-6">
+    <div className="card relative p-5 !shadow-lift sm:p-6">
       <div className="flex items-center justify-between">
         <p className="font-display font-semibold text-laut">Keripik Tempe Original</p>
         <DummyTag />
