@@ -106,7 +106,7 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
           {rows.map((r, i) => {
             const b = byId[r.bahan_id];
             return (
-              <div key={r.key} className="grid grid-cols-2 gap-2 rounded-xl border border-garis p-3 md:grid-cols-[minmax(0,1fr)_7rem_7.5rem_6rem_2.25rem] md:items-start md:border-0 md:p-0">
+              <div key={r.key} className="grid grid-cols-2 gap-2 rounded-xl border border-garis p-3 md:grid-cols-[minmax(0,1fr)_7rem_8.25rem_6rem_2.25rem] md:items-start md:border-0 md:p-0">
                 <div className="col-span-2 md:col-span-1">
                   <Select
                     aria-label={`Bahan baris ${i + 1}`}
@@ -146,6 +146,7 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
                   {rowErr(r.key, "takaran") && <p className="mt-1 text-xs text-rugi">{rowErr(r.key, "takaran")}</p>}
                 </div>
                 <Select
+                  className="pl-2.5 text-sm"
                   aria-label={`Basis baris ${i + 1}`}
                   value={b?.tipe === "kemasan" ? "per_unit" : r.basis}
                   disabled={b?.tipe === "kemasan"}

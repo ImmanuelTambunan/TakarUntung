@@ -42,6 +42,7 @@ function BahanList() {
   return (
     <>
       <PageHeader
+        eyebrow="Bahan & kemasan"
         title="Bahan dan kemasan"
         description="Harga per satuan dasar dipakai menghitung modal semua produk. Catat harga beli baru setiap kali belanja."
         actions={
@@ -81,7 +82,7 @@ function BahanList() {
         <div className="card overflow-hidden">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Daftar bahan dan kemasan</caption>
-            <thead className="hidden border-b border-garis bg-buih/60 text-xs uppercase tracking-wide text-teks-2 sm:table-header-group">
+            <thead className="hidden border-b border-garis bg-buih/80 text-[11px] uppercase tracking-wider text-teks-2 sm:table-header-group">
               <tr>
                 <th className="px-4 py-3 font-medium">Nama</th>
                 <th className="px-4 py-3 font-medium">Harga per satuan</th>
@@ -91,14 +92,14 @@ function BahanList() {
             </thead>
             <tbody className="divide-y divide-garis">
               {items.map((b) => (
-                <tr key={b.id} className={`group relative hover:bg-buih/60 ${b.aktif ? "" : "opacity-60"}`}>
+                <tr key={b.id} className={`group relative transition-colors hover:bg-arus-50/40 ${b.aktif ? "" : "opacity-60"}`}>
                   <td className="px-4 py-3">
                     <Link href={`/bahan/${b.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${b.tipe === "kemasan" ? "bg-emas-50 text-tipis" : "bg-arus-50 text-arus"}`}>
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${b.tipe === "kemasan" ? "bg-emas-50 text-tipis ring-emas/30" : "bg-arus-50 text-arus ring-arus/20"}`}>
                         {b.tipe === "kemasan" ? <Package className="h-4 w-4" aria-hidden /> : <Wheat className="h-4 w-4" aria-hidden />}
                       </span>
                       <span>
-                        <span className="block font-medium text-laut">{b.nama}</span>
+                        <span className="block font-semibold text-laut group-hover:text-arus">{b.nama}</span>
                         <span className="text-xs text-teks-2">
                           {b.tipe === "kemasan" ? "Kemasan" : "Bahan baku"} · {satuanLabel[b.satuan_dasar]}
                           {!b.aktif && " · nonaktif"}
@@ -116,14 +117,18 @@ function BahanList() {
                         <span className="text-teks-2"> / {b.satuan_dasar}</span>
                       </>
                     ) : (
-                      <span className="text-tipis">Belum dicatat</span>
+                      <span className="inline-flex items-center rounded-full bg-tipis-50 px-2.5 py-0.5 text-xs font-semibold text-tipis">Belum dicatat</span>
                     )}
                   </td>
                   <td className="hidden px-4 py-3 text-teks-2 sm:table-cell">
-                    {b.dipakai_produk > 0 ? `${b.dipakai_produk} produk` : "belum dipakai resep"}
+                    {b.dipakai_produk > 0 ? (
+                      <span className="inline-flex items-center rounded-full bg-arus-50 px-2.5 py-0.5 text-xs font-semibold text-arus-700">{b.dipakai_produk} produk</span>
+                    ) : (
+                      <span className="text-xs">belum dipakai resep</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <ChevronRight className="ml-auto h-4 w-4 text-teks-2" aria-hidden />
+                    <ChevronRight className="ml-auto h-4 w-4 text-teks-2/50 transition-transform group-hover:translate-x-0.5 group-hover:text-arus" aria-hidden />
                   </td>
                 </tr>
               ))}

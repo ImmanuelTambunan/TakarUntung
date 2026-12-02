@@ -44,7 +44,7 @@ function PenjualanView() {
           Halaman tadi hanya untuk pemilik usaha. Anda dapat mencatat penjualan di sini.
         </p>
       )}
-      <PageHeader title="Penjualan" description="Catat jumlah terjual per hari. Harga dan modal saat itu disimpan, jadi laba lama tidak berubah saat harga bahan naik." />
+      <PageHeader eyebrow="Catatan harian" title="Penjualan" description="Catat jumlah terjual per hari. Harga dan modal saat itu disimpan, jadi laba lama tidak berubah saat harga bahan naik." />
       <div className="grid gap-6 lg:grid-cols-3">
         <QuickForm />
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
@@ -84,8 +84,9 @@ function PenjualanView() {
 
 function Stat({ label, value, gold, tone }: { label: string; value: string; gold?: boolean; tone?: string }) {
   return (
-    <Card className={`min-w-0 p-3 sm:p-4 ${gold ? "border-emas/60" : ""}`}>
-      <p className="text-xs text-teks-2">{label}</p>
+    <Card className={`relative min-w-0 overflow-hidden p-3 sm:p-4 ${gold ? "border-emas/60 bg-gradient-to-br from-emas-50 to-white" : ""}`}>
+      {gold && <span className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-emas/20 blur-xl" aria-hidden />}
+      <p className="text-xs font-medium text-teks-2">{label}</p>
       <p className={`truncate font-display text-sm font-bold tabular sm:text-2xl ${tone ?? "text-laut"}`}>{value}</p>
     </Card>
   );
@@ -108,7 +109,7 @@ function QuickForm() {
   });
   const err = save.error instanceof ApiError ? save.error : null;
   return (
-    <Card className="h-fit p-4 sm:p-5">
+    <Card className="h-fit p-4 sm:p-5 lg:sticky lg:top-20">
       <h2 className="text-lg font-semibold">Catat penjualan</h2>
       <form
         className="mt-4 flex flex-col gap-3"

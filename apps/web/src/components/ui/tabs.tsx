@@ -12,7 +12,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-2xl border border-garis/70 bg-white/70 p-1 shadow-sm backdrop-blur">
+    <div role="tablist" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-garis/70 bg-white/70 p-1 shadow-sm backdrop-blur">
       {tabs.map((t) => {
         const active = t.value === value;
         return (

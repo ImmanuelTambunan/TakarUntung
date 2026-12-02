@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 import { api, ApiError, qs } from "@/lib/api";
 import type { Paged, Produk, Status } from "@/lib/types";
 import { rupiah } from "@/lib/format";
@@ -16,6 +16,7 @@ import { EmptyState, ErrorState, ListSkeleton, PageHeader, StatusBadge } from "@
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
 import { MarginDepth } from "@/components/takar/margin-depth";
+import { MarginBar } from "@/components/takar/margin-bar";
 import { ProdukFields, type ProdukFormState } from "@/components/takar/forms";
 
 type Filter = "" | Status;
@@ -54,6 +55,7 @@ function ProdukList() {
   return (
     <>
       <PageHeader
+        eyebrow="Katalog produk"
         title="Produk"
         description={isOwner ? "Modal per unit (HPP), laba, dan margin setiap produk dihitung dari resepnya." : "Daftar produk yang tersedia untuk dicatat penjualannya."}
         actions={
@@ -102,7 +104,7 @@ function ProdukList() {
           action={isOwner && !status && !search && <Button onClick={() => setOpen(true)}>Tambah produk pertama</Button>}
         />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="stagger grid gap-3 md:grid-cols-2 sm:gap-4">
           {items.map((p) => (
             <li key={p.id} className="min-w-0">
               <ProdukCard p={p} linked={isOwner} />
@@ -115,35 +117,51 @@ function ProdukList() {
   );
 }
 
+const accent: Record<Produk["status"], string> = {
+  sehat: "before:bg-sehat",
+  tipis: "before:bg-emas",
+  rugi: "before:bg-rugi",
+  belum_ada_resep: "before:bg-garis",
+};
+
 function ProdukCard({ p, linked }: { p: Produk; linked: boolean }) {
+  const rugi = p.laba_per_unit !== null && p.laba_per_unit < 0;
   const body = (
-    <div className={`card flex items-center gap-4 p-4 transition-shadow ${linked ? "hover:shadow-md" : ""} ${p.aktif ? "" : "opacity-60"}`}>
+    <div
+      className={`card relative flex h-full items-center gap-4 overflow-hidden p-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 ${accent[p.status]} ${
+        linked ? "card-hover" : ""
+      } ${p.aktif ? "" : "opacity-60"}`}
+    >
       <MarginDepth margin={p.margin} target={p.target_margin_efektif} status={p.status} labelClassName="hidden sm:flex" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="truncate font-display text-base font-semibold text-laut">{p.nama}</h2>
-          <StatusBadge status={p.status} />
+          <h2 className="truncate font-display text-base font-bold text-laut">{p.nama}</h2>
+          <StatusBadge status={p.status} className="shrink-0" />
         </div>
-        <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
-          <div>
-            <dt className="text-xs text-teks-2">Harga jual</dt>
-            <dd className="tabular font-medium">{rupiah(p.harga_jual)}</dd>
+        <div className="mt-2">
+          <MarginBar margin={p.margin} target={p.target_margin_efektif} status={p.status} />
+        </div>
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+          <div className="min-w-0 rounded-lg bg-buih px-2 py-1.5">
+            <dt className="text-[11px] text-teks-2">Harga jual</dt>
+            <dd className="truncate tabular font-semibold text-laut">{rupiah(p.harga_jual)}</dd>
           </div>
-          <div>
-            <dt className="text-xs text-teks-2">Modal (HPP)</dt>
-            <dd className="tabular font-medium">{rupiah(p.hpp)}</dd>
+          <div className="min-w-0 rounded-lg bg-buih px-2 py-1.5">
+            <dt className="text-[11px] text-teks-2">Modal (HPP)</dt>
+            <dd className="truncate tabular font-semibold text-laut">{rupiah(p.hpp)}</dd>
           </div>
-          <div>
-            <dt className="text-xs text-teks-2">Laba/unit</dt>
-            <dd className={`tabular font-semibold ${p.laba_per_unit !== null && p.laba_per_unit < 0 ? "text-rugi" : "text-laut"}`}>{rupiah(p.laba_per_unit)}</dd>
+          <div className={`min-w-0 rounded-lg px-2 py-1.5 ${rugi ? "bg-rugi-50" : "bg-arus-50"}`}>
+            <dt className="text-[11px] text-teks-2">Laba/unit</dt>
+            <dd className={`truncate tabular font-bold ${rugi ? "text-rugi" : "text-arus-700"}`}>{rupiah(p.laba_per_unit)}</dd>
           </div>
         </dl>
         {!p.aktif && <p className="mt-1 text-xs text-teks-2">Nonaktif</p>}
       </div>
+      {linked && <ChevronRight className="hidden h-5 w-5 shrink-0 text-teks-2/40 sm:block" aria-hidden />}
     </div>
   );
   return linked ? (
-    <Link href={`/produk/${p.id}`} className="block rounded-xl">
+    <Link href={`/produk/${p.id}`} className="block h-full rounded-2xl">
       {body}
     </Link>
   ) : (

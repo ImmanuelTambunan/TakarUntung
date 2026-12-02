@@ -18,7 +18,7 @@ export default function PengaturanPage() {
   if (!usaha) return <Skeleton className="h-96" />;
   return (
     <>
-      <PageHeader title="Pengaturan usaha" description="Parameter di sini dipakai menghitung modal semua produk." />
+      <PageHeader eyebrow="Usaha" title="Pengaturan usaha" description="Parameter di sini dipakai menghitung modal semua produk." />
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
           <UsahaForm usaha={usaha} />
