@@ -61,6 +61,8 @@ Status: **Rugi** bila laba < 0; **Sehat** bila M ≥ target; selain itu **Tipis*
 | NTF-01 | Notifikasi margin | dibuat saat status memburuk ke Tipis/Rugi | Lonceng di bilah atas |
 | EXP-01 | Ekspor CSV | `GET /laporan/produk.csv` | `/pengaturan` |
 | KTL-01 | Katalog online + pesan via WhatsApp (tambahan untuk Sub-Tema 2: akses pasar) | `GET /publik/katalog/{slug}` tanpa token, batas 120 permintaan/menit per IP; isian katalog lewat `PUT /usaha`, `tampil_katalog` dan `deskripsi` lewat `PUT /produk/{id}` | `/k/{slug}`, kartu Katalog online di `/pengaturan` |
+| PWA-01 | Bisa dipasang dan tetap terbuka saat offline (tambahan: UMKM sering bersinyal lemah) | Tidak ada endpoint baru; `GET` ber-token di-cache oleh service worker | `public/sw.js`, `app/manifest.ts`, `/offline`, penanda offline, kartu Pasang aplikasi di `/lainnya` dan `/pengaturan` |
+| PND-01 | Panduan singkat pengguna baru | – | `components/takar/panduan.tsx`, tombol ? di bilah atas, menu Lainnya |
 
 Fitur yang tidak dibuat: IMP-01 (impor CSV) dan ADM-01 (halaman admin), keduanya Could Have.
 
@@ -72,6 +74,14 @@ Aturan KTL-01:
 - Katalog hanya dapat diaktifkan bila alamat dan nomor WhatsApp terisi. Katalog nonaktif atau alamat salah memberi 404.
 - Pesanan tidak disimpan di server: pembeli memilih jumlah, lalu tautan `wa.me` membuka WhatsApp berisi rincian, total, dan catatan. Pembayaran disepakati langsung dengan penjual.
 - Pemilik diperingatkan bila produk berstatus Rugi masih tampil di katalog.
+
+Aturan PWA-01:
+
+- Berkas statis Next (nama ber-hash) memakai cache-first; halaman dan data API memakai network-first, jadi saat online selalu data terbaru dan cache hanya dipakai saat jaringan gagal.
+- Hanya permintaan `GET` yang membawa token yang disimpan. Katalog publik, login, dan semua perubahan data tidak pernah di-cache.
+- Cache data API dihapus saat masuk dan keluar akun agar data satu usaha tidak terlihat oleh akun lain di perangkat yang sama.
+- Saat offline, perubahan langsung gagal dengan pesan "Tidak dapat terhubung ke server" (tidak diantrekan diam-diam), dan bilah kuning menjelaskan bahwa data yang tampil adalah salinan terakhir.
+- Halaman yang belum pernah dibuka menampilkan `/offline`.
 
 ## 4. Alur Efek Domino (DMP-01)
 
@@ -127,6 +137,7 @@ Skema lengkap dengan CHECK constraint dan indeks ada di `apps/api/internal/datab
 | Integrasi API (MySQL nyata) | `internal/router/api_test.go` | TC-001 s.d. TC-023, ALT-5, USH-01, logout, format galat |
 | Integrasi katalog | `internal/router/katalog_test.go` | KTL-01: tanpa bocor HPP/margin, produk tersembunyi, validasi slug/WA, slug unik, katalog nonaktif 404, normalisasi nomor |
 | Asap UI | manual / Playwright | alur demo Bab XII, lebar 360 dan 1440 px tanpa gulir horizontal |
+| PWA dan panduan | Playwright (mode offline peramban) | service worker aktif, dashboard/produk/detail produk tampil saat offline, halaman baru jatuh ke `/offline`, simpan saat offline memberi pesan, cache API terhapus saat keluar, panduan muncul sekali dan bisa dibuka lagi |
 
 Menjalankan uji integrasi (basis data uji dihapus dan dibuat ulang):
 
