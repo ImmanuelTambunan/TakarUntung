@@ -63,8 +63,22 @@ Status: **Rugi** bila laba < 0; **Sehat** bila M ≥ target; selain itu **Tipis*
 | KTL-01 | Katalog online + pesan via WhatsApp (tambahan untuk Sub-Tema 2: akses pasar) | `GET /publik/katalog/{slug}` tanpa token, batas 120 permintaan/menit per IP; isian katalog lewat `PUT /usaha`, `tampil_katalog` dan `deskripsi` lewat `PUT /produk/{id}` | `/k/{slug}`, kartu Katalog online di `/pengaturan` |
 | PWA-01 | Bisa dipasang dan tetap terbuka saat offline (tambahan: UMKM sering bersinyal lemah) | Tidak ada endpoint baru; `GET` ber-token di-cache oleh service worker | `public/sw.js`, `app/manifest.ts`, `/offline`, penanda offline, kartu Pasang aplikasi di `/lainnya` dan `/pengaturan` |
 | PND-01 | Panduan singkat pengguna baru | – | `components/takar/panduan.tsx`, tombol ? di bilah atas, menu Lainnya |
+| IMP-01 | Impor bahan dari CSV | `POST /bahan/impor` (`simpan:false` pratinjau, `simpan:true` simpan) | `/bahan/impor`, tombol Impor CSV di `/bahan` |
+| ADM-01 | Template resep dan kelola pengguna | `/admin/*` (peran `admin`), `GET /template-resep`, `POST /template-resep/{id}/pakai` | `/admin`, `/admin/template`, tombol Dari template di `/produk` |
 
-Fitur yang tidak dibuat: IMP-01 (impor CSV) dan ADM-01 (halaman admin), keduanya Could Have.
+Aturan IMP-01:
+
+- Kolom: `nama`, `satuan` (wajib), `tipe`, `jumlah_beli`, `harga_beli`. Judul kolom tidak peka huruf besar dan punya alias (`harga`, `jumlah`, `nama bahan`). Pemisah koma atau titik koma dideteksi otomatis; angka menerima `36000`, `36.000`, `Rp 36.000`, `1,5`.
+- Satuan beli menentukan satuan dasar: g/kg → g, ml/liter → ml, pcs/lusin → pcs.
+- Bahan yang namanya sudah ada tidak dibuat ulang. Harga berbeda dicatat sebagai harga baru dan menjalankan Efek Domino; harga sama dilewati; satuan yang tidak cocok menjadi galat.
+- Simpan berjalan dalam satu transaksi dan ditolak bila masih ada baris bergalat. Maksimal 300 baris dan 200 KB.
+
+Aturan ADM-01:
+
+- Admin adalah pengguna dengan peran `admin` dan `usaha_id` NULL. Ia tidak dapat memanggil rute data usaha (403), dan pemilik/staf tidak dapat memanggil `/admin` (403).
+- Statistik admin hanya angka agregat. Daftar usaha memuat nama, jenis, kota, identitas pemilik, jumlah produk/staf, dan waktu aktif terakhir, tanpa HPP, harga, margin, resep, atau penjualan (diuji di `impor_admin_test.go`).
+- Usaha yang ditangguhkan: token yang masih berlaku ditolak dengan kode `usaha_ditangguhkan`, login ditolak, dan katalog publiknya 404. Data tidak dihapus dan bisa dibuka kembali.
+- Template resep menyimpan nama bahan, satuan dasar, takaran, dan basis. Saat dipakai, bahan dicocokkan dengan nama milik usaha; yang belum ada dibuat tanpa harga lalu dilaporkan. Resep disalin, jadi mengubah atau menghapus template tidak mengubah produk yang sudah dibuat.
 
 Aturan KTL-01:
 
@@ -137,6 +151,7 @@ Skema lengkap dengan CHECK constraint dan indeks ada di `apps/api/internal/datab
 | Integrasi API (MySQL nyata) | `internal/router/api_test.go` | TC-001 s.d. TC-023, ALT-5, USH-01, logout, format galat |
 | Integrasi katalog | `internal/router/katalog_test.go` | KTL-01: tanpa bocor HPP/margin, produk tersembunyi, validasi slug/WA, slug unik, katalog nonaktif 404, normalisasi nomor |
 | Asap UI | manual / Playwright | alur demo Bab XII, lebar 360 dan 1440 px tanpa gulir horizontal |
+| Impor dan admin | `internal/router/impor_admin_test.go` | IMP-01: pembacaan angka dan CSV, pratinjau, tolak galat, simpan + Efek Domino; ADM-01: isolasi peran, statistik tanpa data rahasia, penangguhan, CRUD template, pakai template |
 | PWA dan panduan | Playwright (mode offline peramban) | service worker aktif, dashboard/produk/detail produk tampil saat offline, halaman baru jatuh ke `/offline`, simpan saat offline memberi pesan, cache API terhapus saat keluar, panduan muncul sekali dan bisa dibuka lagi |
 
 Menjalankan uji integrasi (basis data uji dihapus dan dibuat ulang):

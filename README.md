@@ -28,6 +28,8 @@ Masalah yang dijawab: pelaku UMKM sering hanya menghitung bahan baku, menahan ha
 | ![Landing](docs/screenshots/landing.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard ponsel" width="260"> |
 | **Katalog online** | **Pesan via WhatsApp (ponsel)** |
 | ![Katalog online](docs/screenshots/katalog.png) | <img src="docs/screenshots/katalog-pesanan-ponsel.png" alt="Rincian pesanan di ponsel" width="260"> |
+| **Impor bahan dari CSV** | **Admin platform** |
+| ![Impor CSV](docs/screenshots/impor-csv.png) | ![Admin](docs/screenshots/admin.png) |
 | **Panduan pengguna baru** | **Mode offline (aplikasi terpasang)** |
 | ![Panduan singkat](docs/screenshots/panduan.png) | <img src="docs/screenshots/offline-ponsel.png" alt="Data terakhir tetap tampil saat offline" width="260"> |
 
@@ -74,6 +76,7 @@ Kebutuhan: [Laragon](https://laragon.org) (MySQL 8), [Go 1.26+](https://go.dev/d
 |---|---|---|
 | Pemilik | `sari@contoh.id` | `rahasia123` |
 | Staf | `dimas@contoh.id` | `rahasia123` |
+| Admin platform | `admin@takaruntung.id` | `rahasia123` |
 
 Bila MySQL Laragon Anda memakai kata sandi atau port lain, ubah `DB_*` di `apps/api/.env`.
 
@@ -95,7 +98,7 @@ Bila MySQL Laragon Anda memakai kata sandi atau port lain, ubah `DB_*` di `apps/
 
 ## Fitur
 
-Semua 13 fitur Must Have PRD, ditambah Should Have penjualan, laba aktual, insight, titik impas, notifikasi, akun staf, dan ekspor CSV.
+Semua 13 fitur Must Have PRD, semua Should Have (penjualan, laba aktual, insight, titik impas, notifikasi, akun staf), dan semua Could Have (ekspor CSV, impor CSV, admin).
 
 - **Resep dan HPP lengkap**: bahan, tenaga (menit × tarif), overhead, kemasan, biaya platform, dengan rincian per komponen.
 - **Harga saran**: `HPP / (1 − target margin − biaya platform)`, dibulatkan ke atas ke kelipatan Rp500.
@@ -104,6 +107,8 @@ Semua 13 fitur Must Have PRD, ditambah Should Have penjualan, laba aktual, insig
 - **Dashboard kesehatan margin** dengan **Indikator Kedalaman Margin**.
 - **Katalog online + pesan via WhatsApp**: halaman jualan publik `/k/{alamat}` tanpa login. Pembeli memilih produk dan jumlah, lalu pesanan terkirim ke WhatsApp usaha. Harga yang tampil adalah harga yang sudah dihitung; modal dan margin tetap rahasia. Demo: `/k/keripik-bu-sari`.
 - **Bisa dipasang di ponsel (PWA)**: manifes, ikon, dan service worker membuat TakarUntung bisa ditambahkan ke layar utama. Saat sinyal hilang, halaman dan data terakhir yang pernah dibuka tetap tampil dengan penanda offline; menyimpan perubahan menunggu koneksi. Data tersimpan dihapus saat keluar akun. Service worker hanya aktif pada build produksi (`npm run build && npm start`).
+- **Impor bahan dari CSV**: unggah daftar belanja dari Excel atau Google Sheets (koma atau titik koma, angka `36.000` atau `36000`). Pratinjau menandai bahan baru, harga baru, yang dilewati, dan baris bergalat sebelum apa pun disimpan; harga baru untuk bahan yang sudah ada menjalankan Efek Domino. Contoh berkas: `apps/web/public/contoh-impor-bahan.csv`.
+- **Admin platform dan template resep**: akun admin melihat statistik agregat (usaha aktif, kesehatan margin seluruh UMKM, jenis usaha), menangguhkan atau membuka kembali usaha, serta mengelola template resep. Pemilik membuat produk lewat **Dari template**; bahan yang belum ada dibuat otomatis. Admin tidak dapat membuka HPP, resep, atau penjualan usaha mana pun.
 - **Panduan pengguna baru**: tur singkat muncul sekali setelah onboarding (pemilik: Bahan, Resep, Efek Domino, Simulasi, Katalog; staf: Penjualan), bisa dibuka lagi lewat tombol **?** di bilah atas.
 
 Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-sistem.md). Token warna dan komponen ada di [docs/design-system.md](docs/design-system.md). Alur demo ada di [docs/skrip-demo.md](docs/skrip-demo.md).
@@ -112,7 +117,7 @@ Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-
 
 Base URL `/api/v1`, JSON, token `Authorization: Bearer <token>`. Sukses `{"data": ..., "meta": ...}`, galat `{"message", "code", "errors"}`. Mengakses data usaha lain selalu 404.
 
-`POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET,PUT /usaha` · `GET,POST /bahan` · `GET,PUT,DELETE /bahan/{id}` · `GET,POST /bahan/{id}/harga` · `GET,POST /produk` · `GET,PUT,DELETE /produk/{id}` · `PUT /produk/{id}/resep` · `GET /produk/{id}/rekomendasi-harga` · `POST /produk/{id}/simulasi` · `GET /produk/{id}/hpp-riwayat` · `GET /dampak` · `GET,POST /penjualan` · `DELETE /penjualan/{id}` · `GET /dashboard/ringkasan` · `GET /dashboard/insight` · `GET /notifikasi` · `PATCH /notifikasi/{id}/baca` · `GET,POST /staf` · `DELETE /staf/{id}` · `GET /laporan/produk.csv` · `DELETE /akun` · publik tanpa token: `GET /publik/katalog/{slug}`
+`POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET,PUT /usaha` · `GET,POST /bahan` · `POST /bahan/impor` · `GET,PUT,DELETE /bahan/{id}` · `GET,POST /bahan/{id}/harga` · `GET,POST /produk` · `GET,PUT,DELETE /produk/{id}` · `PUT /produk/{id}/resep` · `GET /produk/{id}/rekomendasi-harga` · `POST /produk/{id}/simulasi` · `GET /produk/{id}/hpp-riwayat` · `GET /dampak` · `GET,POST /penjualan` · `DELETE /penjualan/{id}` · `GET /dashboard/ringkasan` · `GET /dashboard/insight` · `GET /notifikasi` · `PATCH /notifikasi/{id}/baca` · `GET,POST /staf` · `DELETE /staf/{id}` · `GET /laporan/produk.csv` · `DELETE /akun` · `GET /template-resep` · `POST /template-resep/{id}/pakai` · admin: `GET /admin/ringkasan` · `GET /admin/usaha` · `PATCH /admin/usaha/{id}` · `GET,POST /admin/template-resep` · `PUT,DELETE /admin/template-resep/{id}` · publik tanpa token: `GET /publik/katalog/{slug}`
 
 ## Produksi
 
