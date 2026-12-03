@@ -60,8 +60,18 @@ Status: **Rugi** bila laba < 0; **Sehat** bila M ≥ target; selain itu **Tipis*
 | BEP-01 | Titik impas | `costing.BEP` | Kartu Titik impas |
 | NTF-01 | Notifikasi margin | dibuat saat status memburuk ke Tipis/Rugi | Lonceng di bilah atas |
 | EXP-01 | Ekspor CSV | `GET /laporan/produk.csv` | `/pengaturan` |
+| KTL-01 | Katalog online + pesan via WhatsApp (tambahan untuk Sub-Tema 2: akses pasar) | `GET /publik/katalog/{slug}` tanpa token, batas 120 permintaan/menit per IP; isian katalog lewat `PUT /usaha`, `tampil_katalog` dan `deskripsi` lewat `PUT /produk/{id}` | `/k/{slug}`, kartu Katalog online di `/pengaturan` |
 
 Fitur yang tidak dibuat: IMP-01 (impor CSV) dan ADM-01 (halaman admin), keduanya Could Have.
+
+Aturan KTL-01:
+
+- Respons publik hanya berisi nama usaha, kota, deskripsi, nomor WhatsApp, serta nama, deskripsi, dan harga jual produk aktif yang ditandai tampil. HPP, margin, resep, dan id usaha tidak pernah dikirim (diuji di `katalog_test.go`).
+- Alamat katalog unik, 3-40 karakter huruf kecil/angka/tanda hubung; beberapa kata dicadangkan.
+- Nomor WhatsApp dinormalisasi ke format `62...` (menerima `08...`, `+62 ...`, `8...`).
+- Katalog hanya dapat diaktifkan bila alamat dan nomor WhatsApp terisi. Katalog nonaktif atau alamat salah memberi 404.
+- Pesanan tidak disimpan di server: pembeli memilih jumlah, lalu tautan `wa.me` membuka WhatsApp berisi rincian, total, dan catatan. Pembayaran disepakati langsung dengan penjual.
+- Pemilik diperingatkan bila produk berstatus Rugi masih tampil di katalog.
 
 ## 4. Alur Efek Domino (DMP-01)
 
@@ -105,6 +115,8 @@ erDiagram
   produk ||--o{ dampak_produk : terdampak
 ```
 
+Kolom katalog (migrasi `0006`): `usaha.katalog_aktif`, `usaha.katalog_slug` (unik), `usaha.whatsapp`, `usaha.katalog_deskripsi`, `produk.tampil_katalog`, `produk.deskripsi`.
+
 Skema lengkap dengan CHECK constraint dan indeks ada di `apps/api/internal/database/migrations/`.
 
 ## 6. Pengujian
@@ -113,6 +125,7 @@ Skema lengkap dengan CHECK constraint dan indeks ada di `apps/api/internal/datab
 |---|---|---|
 | Unit mesin hitung | `internal/costing/costing_test.go` | TC-009, 010, 012, 013, 014, 015, 016, 018, 021, 022; cakupan baris > 90% |
 | Integrasi API (MySQL nyata) | `internal/router/api_test.go` | TC-001 s.d. TC-023, ALT-5, USH-01, logout, format galat |
+| Integrasi katalog | `internal/router/katalog_test.go` | KTL-01: tanpa bocor HPP/margin, produk tersembunyi, validasi slug/WA, slug unik, katalog nonaktif 404, normalisasi nomor |
 | Asap UI | manual / Playwright | alur demo Bab XII, lebar 360 dan 1440 px tanpa gulir horizontal |
 
 Menjalankan uji integrasi (basis data uji dihapus dan dibuat ulang):

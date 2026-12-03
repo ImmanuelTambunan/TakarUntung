@@ -1,4 +1,4 @@
-# Skrip Demo (± 5 menit)
+# Skrip Demo (± 5,5 menit)
 
 Semua angka memakai data **DUMMY** Bab VII PRD. Siapkan data dengan `go run ./cmd/seed` di `apps/api` sebelum merekam, lalu masuk sebagai `sari@contoh.id` / `rahasia123`.
 
@@ -11,7 +11,8 @@ Semua angka memakai data **DUMMY** Bab VII PRD. Siapkan data dengan `go run ./cm
 | 2:30-3:40 | Efek Domino | Bahan → Minyak goreng → catat Rp42.000 / 2 liter | HPP Rp7.900, margin 2,22%, saran Rp13.500 |
 | | | Bahan → Kantong standing pouch → catat Rp91.000 / 100 pcs | HPP Rp8.110, laba -Rp10, Rugi paling atas, lonceng notifikasi |
 | 3:40-4:10 | Simulasi | Produk → tab Simulasi, geser harga | Saat ini vs simulasi berdampingan, data tidak berubah |
-| 4:10-4:35 | Dashboard dan penjualan | Dashboard (kartu Sehat/Tipis/Rugi), Penjualan | Laba aktual memakai snapshot |
-| 4:35-5:00 | Penutup | Arsitektur: Next.js, Go, MySQL | – |
+| 4:10-4:30 | Dashboard dan penjualan | Dashboard (kartu Sehat/Tipis/Rugi), Penjualan | Laba aktual memakai snapshot |
+| 4:30-5:00 | Katalog online | Pengaturan → Katalog online → Buka; di ponsel pilih 2 Keripik Original + 1 Pedas → Pesan via WhatsApp | Pesan berisi rincian dan total Rp31.500; peringatan bila produk Rugi masih tampil |
+| 5:00-5:20 | Penutup | Dampak SDG 8 dan arsitektur: Next.js, Go, MySQL | – |
 
 Ulangi `go run ./cmd/seed` untuk mengembalikan data demo (kurang dari 5 detik).

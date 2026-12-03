@@ -11,7 +11,7 @@ Web Application Competition TECHCOMFEST 2027, **Sub-Tema 2: Economy & Digital Em
 | Fokus sub-tema | Di TakarUntung |
 |---|---|
 | Meningkatkan efisiensi operasional | HPP per produk dihitung otomatis dari resep; satu catatan harga beli menghitung ulang semua produk (Efek Domino Harga). |
-| Memperluas akses pasar | Biaya platform (potongan aplikasi pesan-antar/marketplace) masuk ke rumus laba dan harga saran, jadi produk aman dijual online. |
+| Memperluas akses pasar | Katalog online dengan pemesanan lewat WhatsApp membuat UMKM bisa berjualan daring tanpa biaya marketplace. Biaya platform (potongan aplikasi pesan-antar/marketplace) masuk ke rumus laba dan harga saran, jadi produk aman dijual di kanal mana pun. |
 | Pekerjaan layak | Menit kerja x tarif tenaga dihitung sebagai modal; halaman Pengaturan menampilkan padanan upah per jam dan per hari. |
 | Pertumbuhan yang inklusif | Bahasa Indonesia, mobile-first (360 px), rumus terbuka, akun staf dengan akses terbatas. |
 
@@ -26,6 +26,8 @@ Masalah yang dijawab: pelaku UMKM sering hanya menghitung bahan baku, menahan ha
 | ![Detail produk](docs/screenshots/detail-produk.png) | ![Simulasi](docs/screenshots/simulasi.png) |
 | **Landing** | **Ponsel (390 px)** |
 | ![Landing](docs/screenshots/landing.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard ponsel" width="260"> |
+| **Katalog online** | **Pesan via WhatsApp (ponsel)** |
+| ![Katalog online](docs/screenshots/katalog.png) | <img src="docs/screenshots/katalog-pesanan-ponsel.png" alt="Rincian pesanan di ponsel" width="260"> |
 
 Semua data pada tangkapan layar berlabel DUMMY.
 
@@ -98,6 +100,7 @@ Semua 13 fitur Must Have PRD, ditambah Should Have penjualan, laba aktual, insig
 - **Efek Domino Harga**: mencatat harga beli baru langsung menghitung ulang semua produk yang memakainya; produk yang berubah menjadi rugi tampil paling atas.
 - **Simulasi bagaimana-kalau**: penggeser persen harga bahan tanpa mengubah data.
 - **Dashboard kesehatan margin** dengan **Indikator Kedalaman Margin**.
+- **Katalog online + pesan via WhatsApp**: halaman jualan publik `/k/{alamat}` tanpa login. Pembeli memilih produk dan jumlah, lalu pesanan terkirim ke WhatsApp usaha. Harga yang tampil adalah harga yang sudah dihitung; modal dan margin tetap rahasia. Demo: `/k/keripik-bu-sari`.
 
 Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-sistem.md). Token warna dan komponen ada di [docs/design-system.md](docs/design-system.md). Alur demo ada di [docs/skrip-demo.md](docs/skrip-demo.md).
 
@@ -105,7 +108,7 @@ Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-
 
 Base URL `/api/v1`, JSON, token `Authorization: Bearer <token>`. Sukses `{"data": ..., "meta": ...}`, galat `{"message", "code", "errors"}`. Mengakses data usaha lain selalu 404.
 
-`POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET,PUT /usaha` · `GET,POST /bahan` · `GET,PUT,DELETE /bahan/{id}` · `GET,POST /bahan/{id}/harga` · `GET,POST /produk` · `GET,PUT,DELETE /produk/{id}` · `PUT /produk/{id}/resep` · `GET /produk/{id}/rekomendasi-harga` · `POST /produk/{id}/simulasi` · `GET /produk/{id}/hpp-riwayat` · `GET /dampak` · `GET,POST /penjualan` · `DELETE /penjualan/{id}` · `GET /dashboard/ringkasan` · `GET /dashboard/insight` · `GET /notifikasi` · `PATCH /notifikasi/{id}/baca` · `GET,POST /staf` · `DELETE /staf/{id}` · `GET /laporan/produk.csv` · `DELETE /akun`
+`POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET,PUT /usaha` · `GET,POST /bahan` · `GET,PUT,DELETE /bahan/{id}` · `GET,POST /bahan/{id}/harga` · `GET,POST /produk` · `GET,PUT,DELETE /produk/{id}` · `PUT /produk/{id}/resep` · `GET /produk/{id}/rekomendasi-harga` · `POST /produk/{id}/simulasi` · `GET /produk/{id}/hpp-riwayat` · `GET /dampak` · `GET,POST /penjualan` · `DELETE /penjualan/{id}` · `GET /dashboard/ringkasan` · `GET /dashboard/insight` · `GET /notifikasi` · `PATCH /notifikasi/{id}/baca` · `GET,POST /staf` · `DELETE /staf/{id}` · `GET /laporan/produk.csv` · `DELETE /akun` · publik tanpa token: `GET /publik/katalog/{slug}`
 
 ## Produksi
 

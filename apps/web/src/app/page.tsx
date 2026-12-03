@@ -93,11 +93,12 @@ export default function Beranda() {
             <h2 id="cara" className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               Cara kerjanya
             </h2>
-            <ol className="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <ol className="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               <Step n={1} icon={ChefHat} title="Susun resep" text="Takaran bahan dan kemasan, menit kerja, dan overhead per batch." />
               <Step n={2} icon={Calculator} title="Lihat HPP lengkap" text="Modal per unit dirinci per komponen, lengkap dengan laba dan margin." />
               <Step n={3} icon={Waves} title="Efek Domino Harga" text="Catat harga beli baru, semua produk yang memakainya dihitung ulang seketika." />
               <Step n={4} icon={SlidersHorizontal} title="Simulasikan" text="Coba kenaikan harga bahan atau harga jual baru tanpa mengubah data." />
+              <Step n={5} icon={Store} title="Jual lewat katalog" text="Bagikan tautan katalog. Pembeli memesan lewat WhatsApp dengan harga yang sudah aman." />
             </ol>
           </div>
         </section>
@@ -121,7 +122,7 @@ export default function Beranda() {
               <Pillar
                 icon={Store}
                 title="Akses pasar yang aman"
-                text="Biaya platform seperti potongan aplikasi pesan-antar ikut dihitung, jadi produk bisa dijual online tanpa diam-diam rugi."
+                text="Katalog online dengan tombol pesan via WhatsApp, plus biaya platform pesan-antar yang ikut dihitung. Jualan daring tanpa diam-diam rugi."
               />
               <Pillar
                 icon={HandCoins}
