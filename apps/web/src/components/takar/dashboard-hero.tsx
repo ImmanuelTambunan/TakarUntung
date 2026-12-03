@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ReceiptText, Tag } from "lucide-react";
 import type { Status } from "@/lib/types";
-import { persen, rupiah } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 import { buttonClass } from "@/components/ui/button";
 
 function sapaan() {
@@ -12,83 +12,71 @@ function sapaan() {
   return "Selamat malam";
 }
 
-const seg: { key: Status; label: string; color: string }[] = [
-  { key: "sehat", label: "Sehat", color: "bg-[#3CC48A]" },
-  { key: "tipis", label: "Tipis", color: "bg-emas" },
-  { key: "rugi", label: "Rugi", color: "bg-[#F06A6A]" },
-  { key: "belum_ada_resep", label: "Belum ada resep", color: "bg-white/25" },
+/** Satu kalimat yang langsung bisa dipahami pemilik usaha. */
+export function kalimatStatus(c: Record<Status, number>) {
+  if (c.rugi > 0) return { teks: `${c.rugi} produk dijual rugi`, sub: "Harga jualnya lebih rendah dari modal. Cek di bawah.", tone: "rugi" as const };
+  if (c.tipis > 0)
+    return { teks: `${c.tipis} produk untungnya tipis`, sub: "Masih untung, tapi di bawah target Anda. Cek di bawah.", tone: "tipis" as const };
+  return { teks: "Semua produk untung sehat", sub: "Untung tiap produk sudah sesuai target. Pertahankan!", tone: "sehat" as const };
+}
+
+const chip: { key: Status; label: string; dot: string }[] = [
+  { key: "sehat", label: "Sehat", dot: "bg-[#3CC48A]" },
+  { key: "tipis", label: "Tipis", dot: "bg-emas" },
+  { key: "rugi", label: "Rugi", dot: "bg-[#F06A6A]" },
 ];
 
-/** Panel pembuka dashboard: sapaan, komposisi kesehatan produk, dan angka 30 hari. */
+/** Panel pembuka dashboard: sapaan, satu pesan utama, dua angka, dua aksi. */
 export function DashboardHero({
   nama,
   counts,
-  total,
-  target,
   laba,
   omzet,
-  isOwner,
 }: {
   nama: string;
   counts: Record<Status, number>;
-  total: number;
-  target: number;
   laba?: number;
   omzet?: number;
-  isOwner: boolean;
 }) {
-  const sehatPct = total ? Math.round((counts.sehat / total) * 100) : 0;
+  const s = kalimatStatus(counts);
+  const warna = s.tone === "rugi" ? "text-[#FF9C9C]" : s.tone === "tipis" ? "text-emas" : "text-[#7BE0B3]";
   return (
     <section className="relative overflow-hidden rounded-3xl bg-ocean p-5 text-white shadow-lift sm:p-7" aria-label="Ringkasan usaha">
       <HeroWaves />
-      <div className="relative grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+      <div className="relative grid gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <div className="min-w-0">
-          <p className="text-sm text-white/70">{sapaan()},</p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-white sm:text-[34px] sm:leading-tight">{nama}</h1>
-          <p className="mt-2 max-w-md text-sm text-white/75 sm:text-base">
-            <strong className="text-emas">{sehatPct}%</strong> produk Anda sudah mencapai target margin {persen(target, 0)}. Pantau yang menipis sebelum
-            berubah rugi.
+          <p className="text-sm text-white/70">
+            {sapaan()}, {nama}
           </p>
-
-          <div className="mt-5">
-            <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/10" role="img" aria-label="Komposisi status produk">
-              {seg.map((s) =>
-                counts[s.key] ? (
-                  <span
-                    key={s.key}
-                    className={`${s.color} h-full origin-left animate-grow-x border-r-2 border-[#0b2a43] last:border-r-0`}
-                    style={{ width: `${(counts[s.key] / total) * 100}%` }}
-                  />
-                ) : null,
-              )}
-            </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/80">
-              {seg.map((s) => (
-                <li key={s.key} className="inline-flex items-center gap-1.5">
-                  <span className={`h-2.5 w-2.5 rounded-full ${s.color}`} aria-hidden />
-                  {s.label} <strong className="tabular text-white">{counts[s.key] ?? 0}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <h1 className={`mt-1 text-2xl font-extrabold tracking-tight sm:text-[32px] sm:leading-tight ${warna}`}>{s.teks}</h1>
+          <p className="mt-1.5 max-w-md text-sm text-white/75">{s.sub}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-xs" aria-label="Jumlah produk per status">
+            {chip.map((c) => (
+              <li key={c.key}>
+                <Link
+                  href={`/produk?status=${c.key}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-white/85 hover:bg-white/15"
+                >
+                  <span className={`h-2 w-2 rounded-full ${c.dot}`} aria-hidden />
+                  {c.label} <strong className="tabular text-white">{counts[c.key] ?? 0}</strong>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <HeroStat label="Laba kotor 30 hari" value={laba === undefined ? "…" : rupiah(laba)} />
-          <HeroStat label="Omzet 30 hari" value={omzet === undefined ? "…" : rupiah(omzet)} />
-          {isOwner && (
-            <div className="col-span-2 flex flex-wrap gap-2">
-              <Link href="/bahan" className={buttonClass("gold", "md", "flex-1 whitespace-nowrap px-3")}>
-                <Tag className="h-4 w-4" aria-hidden /> Harga bahan
-              </Link>
-              <Link
-                href="/penjualan"
-                className={buttonClass("ghost", "md", "flex-1 whitespace-nowrap border border-white/20 px-3 !text-white hover:!bg-white/10")}
-              >
-                <ReceiptText className="h-4 w-4" aria-hidden /> Penjualan
-              </Link>
-            </div>
-          )}
+          <HeroStat label="Untung 30 hari" value={laba === undefined ? "…" : rupiah(laba)} />
+          <HeroStat label="Penjualan 30 hari" value={omzet === undefined ? "…" : rupiah(omzet)} />
+          <Link href="/penjualan" className={buttonClass("gold", "md", "whitespace-nowrap px-3")}>
+            <ReceiptText className="h-4 w-4" aria-hidden /> Catat jualan
+          </Link>
+          <Link
+            href="/bahan"
+            className={buttonClass("ghost", "md", "whitespace-nowrap border border-white/20 px-3 !text-white hover:!bg-white/10")}
+          >
+            <Tag className="h-4 w-4" aria-hidden /> Harga bahan
+          </Link>
         </div>
       </div>
     </section>
@@ -99,7 +87,7 @@ function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-3 backdrop-blur sm:p-4">
       <p className="text-xs text-white/65">{label}</p>
-      <p className="mt-1 truncate font-display text-base font-bold tabular text-white sm:text-2xl">{value}</p>
+      <p className="mt-1 truncate font-display text-lg font-bold tabular text-white sm:text-2xl">{value}</p>
     </div>
   );
 }

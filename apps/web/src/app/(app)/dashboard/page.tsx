@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Boxes, CookingPot, Lightbulb, ListChecks, Wallet, Waves } from "lucide-react";
+import { ArrowRight, Boxes, ChevronDown, ChevronRight, CookingPot, Lightbulb, ListChecks, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
-import type { InsightResponse, Ringkasan } from "@/lib/types";
+import type { InsightResponse, Produk, Ringkasan } from "@/lib/types";
 import { angka, persen, rupiah, tanggalWaktu } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
-import { Card, EmptyState, ErrorState, PageHeader, SeabedArt, Skeleton, StatusBadge } from "@/components/ui/misc";
+import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
-import { SummaryCards } from "@/components/takar/summary-cards";
-import { MarginDepth } from "@/components/takar/margin-depth";
 import { ImpactCard } from "@/components/takar/impact-card";
 import { DashboardHero } from "@/components/takar/dashboard-hero";
-import { MarginBar } from "@/components/takar/margin-bar";
 import { ProfitBarChart } from "@/components/takar/charts";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const q = useQuery({ queryKey: ["dashboard"], queryFn: () => api.get<{ data: Ringkasan }>("/dashboard/ringkasan") });
-  const ins = useQuery({ queryKey: ["insight", 30], queryFn: () => api.get<{ data: InsightResponse }>("/dashboard/insight?periode=30") });
+  const q = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<{ data: Ringkasan }>("/dashboard/ringkasan"),
+  });
+  const ins = useQuery({
+    queryKey: ["insight", 30],
+    queryFn: () => api.get<{ data: InsightResponse }>("/dashboard/insight?periode=30"),
+  });
 
   if (q.isLoading) return <DashboardSkeleton />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
@@ -38,228 +41,207 @@ export default function DashboardPage() {
 
   const target = d.usaha.target_margin;
   const tot = ins.data?.data.total;
+  const perluDicek = d.margin_terendah.filter((p) => p.status === "rugi" || p.status === "tipis");
+  const saran = ins.data?.data.insight[0];
   return (
     <>
       <DashboardHero
         nama={sapa ?? ""}
         counts={d.status}
-        total={d.jumlah_produk}
-        target={target}
         laba={ins.isLoading ? undefined : (tot?.laba ?? 0)}
         omzet={ins.isLoading ? undefined : (tot?.omzet ?? 0)}
-        isOwner
       />
 
-      <div className="mt-6">
-        <SummaryCards counts={d.status} />
-        {d.status.belum_ada_resep > 0 && (
-          <p className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-garis bg-white/60 px-3 py-2 text-sm text-teks-2">
-            <ListChecks className="h-4 w-4 shrink-0 text-arus" aria-hidden />
-            <span>
-              {d.status.belum_ada_resep} produk belum punya resep.{" "}
-              <Link href="/produk?status=belum_ada_resep" className="font-semibold text-arus hover:underline">
-                Lengkapi resepnya
-              </Link>
-            </span>
-          </p>
-        )}
-      </div>
+      {d.status.belum_ada_resep > 0 && (
+        <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-garis bg-white/60 px-3 py-2 text-sm text-teks-2">
+          <ListChecks className="h-4 w-4 shrink-0 text-arus" aria-hidden />
+          <span>
+            {d.status.belum_ada_resep} produk belum punya resep, jadi modalnya belum dihitung.{" "}
+            <Link href="/produk?status=belum_ada_resep" className="font-semibold text-arus hover:underline">
+              Lengkapi
+            </Link>
+          </span>
+        </p>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
-          <Card className="p-4 sm:p-6">
-            <SectionTitle
-              title="Margin terendah"
-              sub={`Diurutkan dari yang paling tipis · garis emas = target ${persen(target, 0)}`}
-              href="/produk?urut=margin_asc"
-              link="Semua produk"
-            />
-            <ul className="stagger mt-2 divide-y divide-garis/70">
-              {d.margin_terendah.map((p, i) => (
-                <li key={p.id}>
-                  <Link href={`/produk/${p.id}`} className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-buih sm:gap-4">
-                    <span className="hidden w-5 text-center font-display text-sm font-bold text-teks-2/60 sm:block">{i + 1}</span>
-                    <MarginDepth margin={p.margin} target={p.target_margin_efektif} status={p.status} size="sm" showLabel={false} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold text-laut group-hover:text-arus">{p.nama}</span>
-                        <span className="font-display font-bold tabular text-laut">{persen(p.margin)}</span>
-                      </span>
-                      <span className="my-1.5 block">
-                        <MarginBar margin={p.margin} target={p.target_margin_efektif} status={p.status} />
-                      </span>
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs text-teks-2 tabular">
-                          Modal {rupiah(p.hpp)} · jual {rupiah(p.harga_jual)} · laba {rupiah(p.laba_per_unit)}
-                        </span>
-                        <StatusBadge status={p.status} className="shrink-0" />
-                      </span>
+        <Card className="p-4 sm:p-6 lg:col-span-3">
+          <SectionTitle
+            title={perluDicek.length ? "Perlu dicek" : "Produk dengan untung paling kecil"}
+            sub={perluDicek.length ? "Produk yang untungnya di bawah target atau rugi" : "Semua sudah sesuai target. Ini yang paling dekat ke batas."}
+            href="/produk?urut=margin_asc"
+            link="Semua produk"
+          />
+          <ul className="stagger mt-2 divide-y divide-garis/70">
+            {(perluDicek.length ? perluDicek : d.margin_terendah.slice(0, 3)).map((p) => (
+              <li key={p.id}>
+                <Link href={`/produk/${p.id}`} className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-buih">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate font-semibold text-laut group-hover:text-arus">{p.nama}</span>
+                      <StatusBadge status={p.status} className="shrink-0" />
                     </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
+                    <span className="mt-0.5 block text-sm text-teks-2">{kalimatProduk(p)}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-teks-2/60 group-hover:text-arus" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
 
-          <Card className="p-4 sm:p-6">
-            <SectionTitle title="Laba kotor per produk" sub="30 hari terakhir, dari penjualan tercatat" href="/penjualan" link="Penjualan" />
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <Card className="relative overflow-hidden p-4 sm:p-6">
+            <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emas/15 blur-2xl" aria-hidden />
+            <h2 className="relative flex items-center gap-2 text-lg font-bold">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas text-laut">
+                <Lightbulb className="h-4 w-4" aria-hidden />
+              </span>
+              Saran untuk Anda
+            </h2>
+            {ins.isLoading ? (
+              <Skeleton className="mt-3 h-16" />
+            ) : saran ? (
+              <div className="relative mt-3">
+                <p className="text-sm font-semibold text-laut">{saran.judul}</p>
+                <p className="mt-1 text-sm text-teks">{saran.pesan}</p>
+                <Link href={`/produk/${saran.produk_id}`} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-arus hover:underline">
+                  Buka produk <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </div>
+            ) : (tot?.jumlah ?? 0) === 0 ? (
+              <p className="relative mt-2 text-sm text-teks-2">
+                Catat penjualan beberapa hari, nanti TakarUntung memberi tahu produk mana yang paling menguntungkan.{" "}
+                <Link href="/penjualan" className="font-semibold text-arus hover:underline">
+                  Catat jualan
+                </Link>
+              </p>
+            ) : (
+              <p className="relative mt-2 text-sm text-teks-2">Belum ada yang perlu diwaspadai. Usaha Anda berjalan baik.</p>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      <details className="group mt-6">
+        <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-garis bg-white/70 px-4 py-3 text-sm font-semibold text-arus hover:bg-buih [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Tampilkan rincian</span>
+          <span className="hidden group-open:inline">Sembunyikan rincian</span>
+          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="mt-6 grid gap-6 lg:grid-cols-5">
+          <Card className="min-w-0 p-4 sm:p-6 lg:col-span-3">
+            <SectionTitle title="Untung per produk" sub="30 hari terakhir, dari penjualan tercatat" href="/penjualan" link="Penjualan" />
             {ins.isLoading ? (
               <Skeleton className="mt-3 h-48" />
             ) : (ins.data?.data.per_produk.length ?? 0) === 0 ? (
-              <p className="mt-3 rounded-xl bg-buih px-4 py-6 text-center text-sm text-teks-2">
-                Belum ada penjualan.{" "}
-                <Link href="/penjualan" className="font-semibold text-arus hover:underline">
-                  Catat penjualan pertama
-                </Link>{" "}
-                untuk melihat produk mana yang paling menghasilkan.
-              </p>
+              <p className="mt-3 rounded-xl bg-buih px-4 py-6 text-center text-sm text-teks-2">Belum ada penjualan tercatat.</p>
             ) : (
               <div className="mt-3">
                 <ProfitBarChart rows={ins.data!.data.per_produk} />
               </div>
             )}
           </Card>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-          <InsightPanel data={ins.data?.data} loading={ins.isLoading} />
-        </div>
-      </div>
-
-      <section className="mt-8" aria-labelledby="dampak-terbaru">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 id="dampak-terbaru" className="flex items-center gap-2 text-lg font-bold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-arus-50 text-arus">
-              <Waves className="h-4 w-4" aria-hidden />
-            </span>
-            Dampak harga terbaru
-          </h2>
-          <Link href="/dampak" className="inline-flex items-center gap-1 text-sm font-semibold text-arus hover:underline">
-            <span className="hidden sm:inline">Semua dampak</span><span className="sm:hidden">Semua</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
-        </div>
-        {d.dampak_terbaru.length === 0 ? (
-          <Card className="flex flex-col items-start gap-4 p-5 text-sm text-teks-2 sm:flex-row sm:items-center">
-            <SeabedArt className="h-14 w-24 shrink-0" />
-            <span className="flex-1">
-              <strong className="block text-laut">Belum ada perubahan harga bahan.</strong>
-              Saat Anda mencatat harga beli baru, produk yang terdampak dan margin barunya muncul di sini.
-            </span>
-            <ButtonLink href="/bahan" variant="secondary" size="sm">
-              Catat harga baru
-            </ButtonLink>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {d.dampak_terbaru.slice(0, 1).map((ev) => (
-              <div key={ev.id}>
-                <p className="mb-2 text-sm text-teks-2">
-                  <strong className="text-laut">{ev.bahan.nama}</strong>{" "}
-                  {rupiah(ev.bahan.harga_lama, { detail: true })} → {rupiah(ev.bahan.harga_baru, { detail: true })} per {ev.bahan.satuan_dasar}
-                  {ev.bahan.perubahan_persen !== null && ` (${persen(ev.bahan.perubahan_persen, 2, true)})`} · {tanggalWaktu(ev.created_at)}
-                </p>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {ev.produk_terdampak.slice(0, 4).map((it) => (
-                    <ImpactCard key={it.produk_id} item={it} target={target} compact />
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <LabaBersih data={ins.data?.data} />
+            <DampakSingkat d={d} target={target} />
           </div>
-        )}
-      </section>
+        </div>
+      </details>
     </>
   );
 }
 
-function InsightPanel({ data, loading }: { data?: InsightResponse; loading: boolean }) {
-  if (loading) return <Skeleton className="h-64" />;
-  if (!data) return null;
+/** Kalimat sederhana untuk satu produk, tanpa istilah teknis. */
+function kalimatProduk(p: Produk) {
+  if (p.laba_per_unit === null || p.margin === null) return "Resep belum lengkap.";
+  if (p.laba_per_unit < 0) return `Rugi ${rupiah(-p.laba_per_unit)} setiap 1 terjual. Modal ${rupiah(p.hpp)}, dijual ${rupiah(p.harga_jual)}.`;
+  const t = `Untung ${rupiah(p.laba_per_unit)} per terjual (${persen(p.margin, 0)})`;
+  return p.status === "tipis" ? `${t}, target Anda ${persen(p.target_margin_efektif, 0)}.` : `${t}.`;
+}
+
+function LabaBersih({ data }: { data?: InsightResponse }) {
+  if (!data || data.total.jumlah === 0) return null;
+  const minus = data.total.laba_bersih < 0;
   return (
-    <>
-      <Card className="p-4 sm:p-6">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas-50 text-tipis">
-            <Wallet className="h-4 w-4" aria-hidden />
-          </span>
-          Laba aktual 30 hari
-        </h2>
-        {data.total.jumlah === 0 ? (
+    <Card className="p-4 sm:p-6">
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas-50 text-tipis">
+          <Wallet className="h-4 w-4" aria-hidden />
+        </span>
+        Untung bersih 30 hari
+      </h2>
+      <p className={`mt-2 font-display text-2xl font-bold tabular ${minus ? "text-rugi" : "text-sehat"}`}>{rupiah(data.total.laba_bersih)}</p>
+      <p className="mt-1 text-sm text-teks-2">
+        Dari {angka(data.total.jumlah)} produk terjual, untung {rupiah(data.total.laba)}, dikurangi biaya tetap (sewa, gaji, dll.){" "}
+        {rupiah(data.total.biaya_tetap_periode)}.
+      </p>
+    </Card>
+  );
+}
+
+function DampakSingkat({ d, target }: { d: Ringkasan; target: number }) {
+  const ev = d.dampak_terbaru[0];
+  return (
+    <Card className="p-4 sm:p-6">
+      <SectionTitle title="Harga bahan terbaru" href="/dampak" link="Semua" />
+      {!ev ? (
+        <p className="mt-2 text-sm text-teks-2">Belum ada perubahan harga. Saat harga bahan naik, produk yang terkena muncul di sini.</p>
+      ) : (
+        <>
           <p className="mt-2 text-sm text-teks-2">
-            Belum ada penjualan tercatat.{" "}
-            <Link href="/penjualan" className="font-medium text-arus hover:underline">
-              Catat penjualan
-            </Link>{" "}
-            untuk melihat laba yang benar-benar masuk.
+            <strong className="text-laut">{ev.bahan.nama}</strong> {rupiah(ev.bahan.harga_lama, { detail: true })} →{" "}
+            {rupiah(ev.bahan.harga_baru, { detail: true })} per {ev.bahan.satuan_dasar} · {tanggalWaktu(ev.created_at)}
           </p>
-        ) : (
-          <dl className="mt-3 grid grid-cols-2 gap-4">
-            <div>
-              <dt className="text-xs text-teks-2">Laba kotor</dt>
-              <dd className="font-display text-2xl font-bold tabular text-laut">{rupiah(data.total.laba)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-teks-2">Terjual</dt>
-              <dd className="font-display text-2xl font-bold tabular text-laut">{angka(data.total.jumlah)}</dd>
-            </div>
-            <div
-              className={`col-span-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm ${
-                data.total.laba_bersih < 0 ? "bg-rugi-50" : "bg-sehat-50"
-              }`}
-            >
-              <span className="text-teks-2">
-                Laba bersih
-                <span className="block text-xs">setelah biaya tetap {rupiah(data.total.biaya_tetap_periode)}</span>
-              </span>
-              <strong className={`whitespace-nowrap font-display text-lg tabular ${data.total.laba_bersih < 0 ? "text-rugi" : "text-sehat"}`}>
-                {rupiah(data.total.laba_bersih)}
-              </strong>
-            </div>
-          </dl>
-        )}
-      </Card>
-      <Card className="relative overflow-hidden p-4 sm:p-6">
-        <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emas/15 blur-2xl" aria-hidden />
-        <h2 className="relative flex items-center gap-2 text-lg font-bold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas text-laut">
-            <Lightbulb className="h-4 w-4" aria-hidden />
-          </span>
-          Insight
-        </h2>
-        {data.insight.length === 0 ? (
-          <p className="mt-2 text-sm text-teks-2">Belum ada pola yang perlu diwaspadai.</p>
-        ) : (
-          <ul className="stagger relative mt-4 flex flex-col gap-3">
-            {data.insight.slice(0, 4).map((i, idx) => (
-              <li key={idx} className="relative rounded-xl border border-garis/80 bg-gradient-to-br from-emas-50/60 to-white p-3.5 pl-4">
-                <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-emas" aria-hidden />
-                <p className="text-[11px] font-bold uppercase tracking-wider text-tipis">{i.judul}</p>
-                <p className="mt-1 text-sm text-teks">{i.pesan}</p>
-                <Link href={`/produk/${i.produk_id}`} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-arus hover:underline">
-                  Buka produk <ArrowRight className="h-3 w-3" aria-hidden />
-                </Link>
-              </li>
+          <div className="mt-3 flex flex-col gap-3">
+            {ev.produk_terdampak.slice(0, 2).map((it) => (
+              <ImpactCard key={it.produk_id} item={it} target={target} compact />
             ))}
-          </ul>
-        )}
-      </Card>
-    </>
+          </div>
+        </>
+      )}
+    </Card>
   );
 }
 
 function FirstSteps({ langkah }: { langkah: Ringkasan["langkah"] }) {
   const steps = [
-    { done: langkah.punya_bahan, title: "Catat bahan dan kemasan", desc: "Isi harga beli seperti di nota belanja.", href: "/bahan?tambah=1", icon: Boxes, cta: "Tambah bahan pertama" },
-    { done: langkah.punya_produk, title: "Buat produk", desc: "Nama, hasil per batch, dan harga jual.", href: "/produk?tambah=1", icon: CookingPot, cta: "Tambah produk" },
-    { done: langkah.punya_resep, title: "Susun resep", desc: "Takaran tiap bahan, menit kerja, dan overhead.", href: "/produk", icon: ListChecks, cta: "Buka produk" },
+    {
+      done: langkah.punya_bahan,
+      title: "Catat bahan dan kemasan",
+      desc: "Isi harga beli seperti di nota belanja.",
+      href: "/bahan?tambah=1",
+      icon: Boxes,
+      cta: "Tambah bahan pertama",
+    },
+    {
+      done: langkah.punya_produk,
+      title: "Buat produk",
+      desc: "Nama, hasil per batch, dan harga jual.",
+      href: "/produk?tambah=1",
+      icon: CookingPot,
+      cta: "Tambah produk",
+    },
+    {
+      done: langkah.punya_resep,
+      title: "Susun resep",
+      desc: "Takaran tiap bahan, menit kerja, dan overhead.",
+      href: "/produk",
+      icon: ListChecks,
+      cta: "Buka produk",
+    },
   ];
   const next = steps.findIndex((s) => !s.done);
   return (
     <div className="flex flex-col gap-4">
       <EmptyState
         title="Dashboard Anda masih kosong"
-        description="Setelah satu produk punya resep, di sini tampil jumlah produk Sehat, Tipis, dan Rugi, lima margin terendah, serta dampak harga terbaru."
-        action={<ButtonLink href={steps[next].href} size="lg">{steps[next].cta}</ButtonLink>}
+        description="Setelah satu produk punya resep, di sini tampil jumlah produk Sehat, Tipis, dan Rugi, produk yang perlu dicek, serta saran untuk usaha Anda."
+        action={
+          <ButtonLink href={steps[next].href} size="lg">
+            {steps[next].cta}
+          </ButtonLink>
+        }
       />
       <ol className="grid gap-3 md:grid-cols-3">
         {steps.map((s, i) => (
@@ -298,11 +280,6 @@ function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Memuat dashboard">
       <Skeleton className="mb-6 h-56 rounded-3xl" />
-      <div className="grid grid-cols-3 gap-3">
-        <Skeleton className="h-36" />
-        <Skeleton className="h-36" />
-        <Skeleton className="h-36" />
-      </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <Skeleton className="min-w-0 h-80 lg:col-span-3" />
         <Skeleton className="min-w-0 h-80 lg:col-span-2" />
