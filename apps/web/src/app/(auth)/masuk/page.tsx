@@ -30,8 +30,9 @@ function MasukForm() {
     onSuccess: (res) => {
       signIn(res.data);
       const lanjut = params.get("lanjut");
-      if (res.data.user.role === "staff") router.replace("/penjualan");
-      else if (!res.data.usaha.onboarding_selesai) router.replace("/onboarding");
+      if (res.data.user.role === "admin") router.replace("/admin");
+      else if (res.data.user.role === "staff") router.replace("/penjualan");
+      else if (!res.data.usaha?.onboarding_selesai) router.replace("/onboarding");
       else router.replace(lanjut && lanjut.startsWith("/") ? lanjut : "/dashboard");
     },
   });
@@ -44,6 +45,11 @@ function MasukForm() {
       {params.get("sesi") === "habis" && (
         <p className="mt-4 rounded-lg bg-tipis-50 px-3 py-2 text-sm text-tipis" role="status">
           Sesi Anda berakhir. Silakan masuk kembali.
+        </p>
+      )}
+      {params.get("sesi") === "ditangguhkan" && (
+        <p className="mt-4 rounded-lg bg-rugi-50 px-3 py-2 text-sm text-rugi" role="status">
+          Akun usaha ini sedang ditangguhkan oleh pengelola TakarUntung. Hubungi pengelola untuk membukanya kembali.
         </p>
       )}
       <form
@@ -85,7 +91,9 @@ function MasukForm() {
         <p className="mt-1">
           Pemilik: <code className="text-laut">sari@contoh.id</code> · Staf: <code className="text-laut">dimas@contoh.id</code>
           <br />
-          Kata sandi keduanya: <code className="text-laut">rahasia123</code>
+          Admin: <code className="text-laut">admin@takaruntung.id</code>
+          <br />
+          Kata sandi semuanya: <code className="text-laut">rahasia123</code>
         </p>
         <button
           type="button"

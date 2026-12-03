@@ -43,17 +43,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const isAdmin = user?.role === "admin";
   const staffBlocked =
-    !!user && !isOwner && !STAFF_ALLOWED.some((p) => pathname === p || (p !== "/produk" && pathname.startsWith(p + "/")));
+    !!user && !isOwner && !isAdmin && !STAFF_ALLOWED.some((p) => pathname === p || (p !== "/produk" && pathname.startsWith(p + "/")));
 
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace(`/masuk?lanjut=${encodeURIComponent(pathname)}`);
+    else if (isAdmin) router.replace("/admin");
     else if (staffBlocked) router.replace("/penjualan?ditolak=1");
     else if (isOwner && usaha && !usaha.onboarding_selesai && pathname === "/dashboard") router.replace("/onboarding");
-  }, [ready, user, usaha, isOwner, staffBlocked, pathname, router]);
+  }, [ready, user, usaha, isOwner, isAdmin, staffBlocked, pathname, router]);
 
-  if (!ready || !user || staffBlocked) {
+  if (!ready || !user || staffBlocked || isAdmin) {
     return (
       <div className="flex min-h-dvh items-center justify-center" role="status" aria-label="Memuat">
         <Skeleton className="h-10 w-48" />

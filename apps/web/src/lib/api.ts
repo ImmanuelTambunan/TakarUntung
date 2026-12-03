@@ -79,6 +79,14 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
         window.location.href = "/masuk?sesi=habis";
       }
     }
+    // Usaha ditangguhkan admin (ADM-01): token tidak lagi berlaku.
+    if (res.status === 403 && json.code === "usaha_ditangguhkan" && token) {
+      setToken(null);
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/masuk")) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- di luar komponen React
+        window.location.href = "/masuk?sesi=ditangguhkan";
+      }
+    }
     throw new ApiError(res.status, json);
   }
   return json as T;

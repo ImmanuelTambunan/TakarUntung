@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronRight, Plus, Search, Store } from "lucide-react";
+import { ChevronRight, LayoutTemplate, Plus, Search, Store } from "lucide-react";
 import { api, ApiError, qs } from "@/lib/api";
 import type { Paged, Produk, Status } from "@/lib/types";
 import { rupiah } from "@/lib/format";
@@ -18,6 +18,7 @@ import { Modal } from "@/components/ui/modal";
 import { MarginDepth } from "@/components/takar/margin-depth";
 import { MarginBar } from "@/components/takar/margin-bar";
 import { ProdukFields, type ProdukFormState } from "@/components/takar/forms";
+import { TemplatePicker } from "@/components/takar/template-picker";
 
 type Filter = "" | Status;
 
@@ -37,6 +38,7 @@ function ProdukList() {
   const [urut, setUrut] = useState(params.get("urut") || "");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(params.get("tambah") === "1");
+  const [tpl, setTpl] = useState(false);
   const search = useDebounced(q, 300);
 
   const all = useQuery({ queryKey: ["produk", "count"], queryFn: () => api.get<Paged<Produk>>("/produk?per_page=100&aktif=1") });
@@ -64,6 +66,9 @@ function ProdukList() {
               <ButtonLink href="/pengaturan#katalog" variant="secondary">
                 <Store className="h-4 w-4" aria-hidden /> Katalog online
               </ButtonLink>
+              <Button variant="secondary" onClick={() => setTpl(true)}>
+                <LayoutTemplate className="h-4 w-4" aria-hidden /> Dari template
+              </Button>
               <Button onClick={() => setOpen(true)}>
                 <Plus className="h-4 w-4" aria-hidden /> Tambah produk
               </Button>
@@ -120,6 +125,7 @@ function ProdukList() {
         </ul>
       )}
       {isOwner && <TambahProdukModal open={open} onClose={() => setOpen(false)} />}
+      {isOwner && <TemplatePicker open={tpl} onClose={() => setTpl(false)} />}
     </>
   );
 }
