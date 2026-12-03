@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   Boxes,
+  CircleHelp,
   CookingPot,
   LayoutDashboard,
   LogOut,
@@ -22,6 +23,8 @@ import type { Notifikasi } from "@/lib/types";
 import { tanggalWaktu } from "@/lib/format";
 import { Wordmark, Logo } from "@/components/takar/logo";
 import { Skeleton } from "@/components/ui/misc";
+import { OfflineBanner } from "@/components/pwa/offline-banner";
+import { Panduan, bukaPanduan } from "@/components/takar/panduan";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", short: "Beranda", icon: LayoutDashboard, owner: true },
@@ -98,12 +101,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <TopBar />
+      <OfflineBanner />
 
       <main id="konten" key={pathname} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 animate-fade-up sm:px-6 md:pb-12 lg:px-8">
         {children}
       </main>
 
       <BottomNav isOwner={isOwner} active={active} />
+      <Panduan />
     </div>
   );
 }
@@ -152,6 +157,14 @@ function TopBar() {
         </span>
       </div>
       <div className="flex items-center gap-2">
+        <button
+          onClick={bukaPanduan}
+          className="rounded-xl border border-garis/70 bg-white p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
+          aria-label="Buka panduan singkat"
+          title="Panduan singkat"
+        >
+          <CircleHelp className="h-5 w-5" aria-hidden />
+        </button>
         {isOwner && <NotificationBell />}
         <span className="md:hidden">
           <Avatar name={user?.nama ?? ""} light />
