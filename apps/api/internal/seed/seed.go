@@ -61,6 +61,11 @@ func Run(db *gorm.DB) error {
 			BiayaTetapBulanan:   d("600000"),
 			PembulatanHarga:     500,
 			OnboardingSelesai:   true,
+			KatalogAktif:        true,
+			KatalogSlug:         strPtr("keripik-bu-sari"),
+			// Nomor contoh yang tidak aktif (DUMMY); ganti di Pengaturan dengan nomor WhatsApp usaha.
+			Whatsapp:         strPtr("6280000000000"),
+			KatalogDeskripsi: strPtr("Keripik dan peyek rumahan dari Semarang. Digoreng setiap pagi, tanpa pengawet. (DUMMY)"),
 		}
 		if err := tx.Create(&usaha).Error; err != nil {
 			return err
@@ -123,8 +128,9 @@ func Run(db *gorm.DB) error {
 			p := models.Produk{
 				UsahaID: usaha.ID, Nama: ps.nama, UnitPerBatch: ps.unit, HargaJual: d(ps.harga),
 				BiayaPlatformPersen: d(ps.platform), TargetMargin: ps.target, MenitKerjaPerBatch: ps.menit,
-				OverheadPerBatch: d(ps.overhead), Aktif: true, StatusMargin: models.StatusBelumAdaResep,
-				CreatedAt: hariLalu(40), UpdatedAt: hariLalu(40),
+				OverheadPerBatch: d(ps.overhead), Aktif: true, TampilKatalog: true, Deskripsi: deskripsiDemo[ps.nama],
+				StatusMargin: models.StatusBelumAdaResep,
+				CreatedAt:    hariLalu(40), UpdatedAt: hariLalu(40),
 			}
 			if err := tx.Omit("ResepItems").Create(&p).Error; err != nil {
 				return err
@@ -187,4 +193,13 @@ func hapusDemo(tx *gorm.DB) error {
 func hariLalu(n int) time.Time {
 	y, m, dd := time.Now().Date()
 	return time.Date(y, m, dd, 0, 0, 0, 0, time.Local).AddDate(0, 0, -n)
+}
+
+func strPtr(s string) *string { return &s }
+
+var deskripsiDemo = map[string]*string{
+	"Keripik Tempe Original": strPtr("Tempe tipis renyah dengan bumbu bawang gurih. 100 g per kemasan."),
+	"Keripik Tempe Pedas":    strPtr("Keripik tempe dengan cabai pilihan, pedasnya pas. 100 g per kemasan."),
+	"Peyek Kacang":           strPtr("Peyek kacang tanah tipis dan garing, cocok untuk lauk atau camilan."),
+	"Stik Tempe Balado":      strPtr("Stik tempe berbalut bumbu balado manis pedas."),
 }

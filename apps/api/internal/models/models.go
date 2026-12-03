@@ -67,6 +67,10 @@ type Usaha struct {
 	BiayaTetapBulanan   decimal.Decimal `gorm:"type:decimal(14,2)" json:"biaya_tetap_bulanan"`
 	PembulatanHarga     int             `json:"pembulatan_harga"`
 	OnboardingSelesai   bool            `json:"onboarding_selesai"`
+	KatalogAktif        bool            `json:"katalog_aktif"`
+	KatalogSlug         *string         `json:"katalog_slug"`
+	Whatsapp            *string         `json:"whatsapp"`
+	KatalogDeskripsi    *string         `json:"katalog_deskripsi"`
 	CreatedAt           time.Time       `json:"created_at"`
 	UpdatedAt           time.Time       `json:"updated_at"`
 }
@@ -132,6 +136,8 @@ type Produk struct {
 	MenitKerjaPerBatch  int              `json:"menit_kerja_per_batch"`
 	OverheadPerBatch    decimal.Decimal  `gorm:"type:decimal(14,2)" json:"overhead_per_batch"`
 	Aktif               bool             `json:"aktif"`
+	TampilKatalog       bool             `json:"tampil_katalog"`
+	Deskripsi           *string          `json:"deskripsi"`
 	HppTerkini          *decimal.Decimal `gorm:"type:decimal(14,4)" json:"hpp_terkini"`
 	MarginTerkini       *decimal.Decimal `gorm:"type:decimal(12,4)" json:"margin_terkini"`
 	StatusMargin        string           `json:"status_margin"`
