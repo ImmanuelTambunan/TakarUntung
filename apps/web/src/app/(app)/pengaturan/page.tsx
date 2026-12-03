@@ -13,6 +13,7 @@ import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
 import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
+import { KatalogCard } from "@/components/takar/katalog-settings";
 
 export default function PengaturanPage() {
   const { usaha } = useAuth();
@@ -21,8 +22,9 @@ export default function PengaturanPage() {
     <>
       <PageHeader eyebrow="Usaha" title="Pengaturan usaha" description="Parameter di sini dipakai menghitung modal semua produk." />
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
           <UsahaForm usaha={usaha} />
+          <KatalogCard usaha={usaha} />
         </div>
         <div className="min-w-0 flex flex-col gap-6 lg:col-span-2">
           <StafCard />

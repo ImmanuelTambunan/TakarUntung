@@ -9,7 +9,7 @@ import { api, ApiError } from "@/lib/api";
 import type { HppRiwayat, ProdukDetail } from "@/lib/types";
 import { pemicuLabel, persen, rupiah, tanggalWaktu } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Field, Input, toNum } from "@/components/ui/field";
+import { Field, Input, Textarea, Toggle, toNum } from "@/components/ui/field";
 import { Card, ErrorState, Skeleton, StatusBadge } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
@@ -153,7 +153,9 @@ function EditProdukModal({ open, onClose, produk, onSaved }: { open: boolean; on
     harga_jual: String(produk.harga_jual),
     biaya_platform_persen: String(produk.biaya_platform_persen),
     target_margin: produk.target_margin === null ? "" : String(produk.target_margin),
+    deskripsi: produk.deskripsi ?? "",
   });
+  const [tampil, setTampil] = useState(produk.tampil_katalog);
   const [konflik, setKonflik] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: (extra?: { aktif?: boolean }) =>
@@ -163,6 +165,8 @@ function EditProdukModal({ open, onClose, produk, onSaved }: { open: boolean; on
         harga_jual: toNum(form.harga_jual),
         biaya_platform_persen: toNum(form.biaya_platform_persen) ?? 0,
         ...(form.target_margin.trim() === "" ? { hapus_target_margin: true } : { target_margin: toNum(form.target_margin) }),
+        deskripsi: form.deskripsi,
+        tampil_katalog: tampil,
         ...extra,
       }),
     onSuccess: (r, extra) => {
@@ -215,6 +219,25 @@ function EditProdukModal({ open, onClose, produk, onSaved }: { open: boolean; on
         <Field label="Target margin khusus" error={err?.field("target_margin")} help="Kosongkan untuk memakai target bawaan usaha.">
           {(p) => <Input {...p} inputMode="decimal" suffix="%" value={form.target_margin} onChange={f("target_margin")} />}
         </Field>
+        <Field label="Deskripsi untuk katalog" error={err?.field("deskripsi")} className="sm:col-span-2" help={`${form.deskripsi.length}/280 · tampil di katalog online`}>
+          {(p) => (
+            <Textarea
+              {...p}
+              maxLength={280}
+              className="min-h-20"
+              value={form.deskripsi}
+              onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
+              placeholder="mis. Renyah, 100 g per kemasan."
+            />
+          )}
+        </Field>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-garis px-3 py-2.5 sm:col-span-2">
+          <span className="text-sm">
+            <span className="block font-medium text-laut">Tampilkan di katalog online</span>
+            <span className="text-xs text-teks-2">Pembeli dapat memesan produk ini lewat WhatsApp.</span>
+          </span>
+          <Toggle label="Tampilkan di katalog online" checked={tampil} onChange={setTampil} />
+        </div>
         <div className="flex justify-end gap-2 sm:col-span-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Batal

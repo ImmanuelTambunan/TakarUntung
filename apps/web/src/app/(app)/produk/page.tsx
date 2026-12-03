@@ -4,13 +4,13 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search, Store } from "lucide-react";
 import { api, ApiError, qs } from "@/lib/api";
 import type { Paged, Produk, Status } from "@/lib/types";
 import { rupiah } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useDebounced } from "@/lib/hooks";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Input, Select, toNum } from "@/components/ui/field";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, StatusBadge } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
@@ -60,9 +60,14 @@ function ProdukList() {
         description={isOwner ? "Modal per unit (HPP), laba, dan margin setiap produk dihitung dari resepnya." : "Daftar produk yang tersedia untuk dicatat penjualannya."}
         actions={
           isOwner && (
-            <Button onClick={() => setOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden /> Tambah produk
-            </Button>
+            <>
+              <ButtonLink href="/pengaturan#katalog" variant="secondary">
+                <Store className="h-4 w-4" aria-hidden /> Katalog online
+              </ButtonLink>
+              <Button onClick={() => setOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden /> Tambah produk
+              </Button>
+            </>
           )
         }
       />
