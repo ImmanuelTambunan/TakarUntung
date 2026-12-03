@@ -63,8 +63,8 @@ func Run(db *gorm.DB) error {
 			OnboardingSelesai:   true,
 			KatalogAktif:        true,
 			KatalogSlug:         strPtr("keripik-bu-sari"),
-			// Nomor contoh yang tidak aktif (DUMMY); ganti di Pengaturan dengan nomor WhatsApp usaha.
-			Whatsapp:         strPtr("6280000000000"),
+			// Nomor WhatsApp tim untuk demo pemesanan; dapat diganti di Pengaturan.
+			Whatsapp:         strPtr("6287859409481"),
 			KatalogDeskripsi: strPtr("Keripik dan peyek rumahan dari Semarang. Digoreng setiap pagi, tanpa pengawet. (DUMMY)"),
 		}
 		if err := tx.Create(&usaha).Error; err != nil {

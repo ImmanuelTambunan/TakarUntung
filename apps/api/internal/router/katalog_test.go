@@ -43,7 +43,7 @@ func TestKatalogPublik(t *testing.T) {
 			t.Errorf("KTL-01: respons publik memuat %q", rahasia)
 		}
 	}
-	if k.data()["usaha"].(map[string]any)["whatsapp"] != "6280000000000" {
+	if k.data()["usaha"].(map[string]any)["whatsapp"] != "6287859409481" {
 		t.Error("KTL-01: nomor WhatsApp tidak dikirim")
 	}
 
