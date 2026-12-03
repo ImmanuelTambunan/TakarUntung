@@ -67,6 +67,7 @@ func New(db *gorm.DB, cfg config.Config) *gin.Engine {
 	// Bahan (BHN-01, BHN-02, DMP-01)
 	a.GET("/bahan", h.ListBahan)
 	owner.POST("/bahan", h.CreateBahan)
+	owner.POST("/bahan/impor", h.ImporBahan)
 	a.GET("/bahan/:id", h.GetBahan)
 	owner.PUT("/bahan/:id", h.UpdateBahan)
 	owner.DELETE("/bahan/:id", h.DeleteBahan)
