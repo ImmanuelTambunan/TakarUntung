@@ -33,4 +33,5 @@ func main() {
 	fmt.Println("Data demo (DUMMY) siap.")
 	fmt.Printf("  Pemilik : %s / %s\n", seed.DemoEmail, seed.DemoPassword)
 	fmt.Printf("  Staf    : %s / %s\n", seed.StafEmail, seed.DemoPassword)
+	fmt.Printf("  Admin   : %s / %s\n", seed.AdminEmail, seed.DemoPassword)
 }

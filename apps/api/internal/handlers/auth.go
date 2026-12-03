@@ -152,10 +152,18 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 	h.Limiter.Reset(key)
+	if user.Role != models.RoleAdmin && middleware.UsahaDitangguhkan(h.DB, user.UsahaID) {
+		middleware.Ditangguhkan(c)
+		return
+	}
 
 	token, err := auth.IssueToken(h.DB, user.ID, h.Cfg.TokenTTL)
 	if err != nil {
 		fail(c, err)
+		return
+	}
+	if user.Role == models.RoleAdmin {
+		httpx.OK(c, gin.H{"token": token, "user": userView(&user), "usaha": nil})
 		return
 	}
 	var usaha models.Usaha
@@ -175,6 +183,10 @@ func (h *Handler) Logout(c *gin.Context) {
 // Me GET /auth/me: profil, peran, dan usaha.
 func (h *Handler) Me(c *gin.Context) {
 	u := middleware.CurrentUser(c)
+	if u.Role == models.RoleAdmin {
+		httpx.OK(c, gin.H{"user": userView(u), "usaha": nil})
+		return
+	}
 	usaha, err := h.usaha(c)
 	if err != nil {
 		fail(c, err)

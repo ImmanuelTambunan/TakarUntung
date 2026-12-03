@@ -29,8 +29,48 @@ func RequireAuth(db *gorm.DB) gin.HandlerFunc {
 			httpx.Unauthorized(c)
 			return
 		}
+		// Usaha yang ditangguhkan admin tidak dapat dipakai, termasuk token yang masih berlaku.
+		if user.Role != models.RoleAdmin && UsahaDitangguhkan(db, user.UsahaID) {
+			Ditangguhkan(c)
+			return
+		}
 		c.Set(ctxUser, user)
 		c.Set(ctxTokenID, tok.ID)
+		c.Next()
+	}
+}
+
+// UsahaDitangguhkan bernilai true bila admin menangguhkan usaha ini (ADM-01).
+func UsahaDitangguhkan(db *gorm.DB, usahaID string) bool {
+	var n int64
+	db.Model(&models.Usaha{}).Where("id = ? AND ditangguhkan_pada IS NOT NULL", usahaID).Count(&n)
+	return n > 0
+}
+
+// Ditangguhkan menulis 403 dengan kode khusus agar antarmuka bisa menampilkan pesan yang jelas.
+func Ditangguhkan(c *gin.Context) {
+	httpx.Error(c, 403, "usaha_ditangguhkan",
+		"Akun usaha ini sedang ditangguhkan oleh pengelola TakarUntung. Hubungi pengelola untuk membukanya kembali.", nil)
+}
+
+// UsahaMember hanya meloloskan pemilik dan staf; admin tidak dapat membuka data usaha mana pun.
+func UsahaMember() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if CurrentUser(c).Role == models.RoleAdmin {
+			httpx.Forbidden(c)
+			return
+		}
+		c.Next()
+	}
+}
+
+// AdminOnly membatasi rute /admin untuk pengelola platform (ADM-01).
+func AdminOnly() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if CurrentUser(c).Role != models.RoleAdmin {
+			httpx.Forbidden(c)
+			return
+		}
 		c.Next()
 	}
 }

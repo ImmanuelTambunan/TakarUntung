@@ -41,11 +41,24 @@ func New(db *gorm.DB, cfg config.Config) *gin.Engine {
 	api.GET("/publik/katalog/:slug", h.KatalogPublik)
 
 	// Semua rute di bawah memerlukan token Bearer.
-	a := api.Group("", mw.RequireAuth(db))
+	auth := api.Group("", mw.RequireAuth(db))
+	auth.POST("/auth/logout", h.Logout)
+	auth.GET("/auth/me", h.Me)
+
+	// Admin platform (ADM-01): statistik agregat, penangguhan usaha, template resep.
+	adm := auth.Group("/admin", mw.AdminOnly())
+	adm.GET("/ringkasan", h.AdminRingkasan)
+	adm.GET("/usaha", h.AdminListUsaha)
+	adm.PATCH("/usaha/:id", h.AdminTangguhkanUsaha)
+	adm.GET("/template-resep", h.AdminListTemplate)
+	adm.POST("/template-resep", h.AdminCreateTemplate)
+	adm.PUT("/template-resep/:id", h.AdminUpdateTemplate)
+	adm.DELETE("/template-resep/:id", h.AdminDeleteTemplate)
+
+	// Rute data usaha: hanya pemilik dan staf, admin ditolak.
+	a := auth.Group("", mw.UsahaMember())
 	owner := a.Group("", mw.OwnerOnly())
 
-	a.POST("/auth/logout", h.Logout)
-	a.GET("/auth/me", h.Me)
 	owner.DELETE("/akun", h.HapusAkun)
 
 	a.GET("/usaha", h.GetUsaha)
@@ -70,6 +83,9 @@ func New(db *gorm.DB, cfg config.Config) *gin.Engine {
 	owner.GET("/produk/:id/rekomendasi-harga", h.RekomendasiHarga)
 	owner.POST("/produk/:id/simulasi", h.Simulasi)
 	owner.GET("/produk/:id/hpp-riwayat", h.HppRiwayat)
+
+	owner.GET("/template-resep", h.ListTemplatePemilik)
+	owner.POST("/template-resep/:id/pakai", h.PakaiTemplate)
 
 	owner.GET("/dampak", h.ListDampak)
 

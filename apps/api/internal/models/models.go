@@ -29,6 +29,8 @@ func (b *Base) BeforeCreate(_ *gorm.DB) error {
 const (
 	RoleOwner = "owner"
 	RoleStaff = "staff"
+	// RoleAdmin adalah pengelola platform (ADM-01); tidak terikat usaha mana pun.
+	RoleAdmin = "admin"
 
 	TipeBahan   = "bahan"
 	TipeKemasan = "kemasan"
@@ -67,6 +69,7 @@ type Usaha struct {
 	BiayaTetapBulanan   decimal.Decimal `gorm:"type:decimal(14,2)" json:"biaya_tetap_bulanan"`
 	PembulatanHarga     int             `json:"pembulatan_harga"`
 	OnboardingSelesai   bool            `json:"onboarding_selesai"`
+	DitangguhkanPada    *time.Time      `json:"ditangguhkan_pada"`
 	KatalogAktif        bool            `json:"katalog_aktif"`
 	KatalogSlug         *string         `json:"katalog_slug"`
 	Whatsapp            *string         `json:"whatsapp"`
@@ -79,7 +82,8 @@ func (Usaha) TableName() string { return "usaha" }
 
 type User struct {
 	Base
-	UsahaID   string    `json:"usaha_id"`
+	// UsahaID kosong ("") hanya untuk admin; kolomnya NULL di basis data.
+	UsahaID   string    `gorm:"default:null" json:"usaha_id"`
 	Nama      string    `json:"nama"`
 	Email     string    `json:"email"`
 	Password  string    `json:"-"`
@@ -236,3 +240,32 @@ type Notifikasi struct {
 }
 
 func (Notifikasi) TableName() string { return "notifikasi" }
+
+// TemplateResep adalah resep contoh yang dikelola admin (ADM-01).
+type TemplateResep struct {
+	Base
+	Nama               string              `json:"nama"`
+	Jenis              string              `json:"jenis"`
+	Deskripsi          *string             `json:"deskripsi"`
+	UnitPerBatch       int                 `json:"unit_per_batch"`
+	MenitKerjaPerBatch int                 `json:"menit_kerja_per_batch"`
+	Aktif              bool                `json:"aktif"`
+	CreatedAt          time.Time           `json:"created_at"`
+	UpdatedAt          time.Time           `json:"updated_at"`
+	Items              []TemplateResepItem `gorm:"foreignKey:TemplateID" json:"items"`
+}
+
+func (TemplateResep) TableName() string { return "template_resep" }
+
+type TemplateResepItem struct {
+	Base
+	TemplateID  string          `json:"-"`
+	NamaBahan   string          `json:"nama_bahan"`
+	Tipe        string          `json:"tipe"`
+	SatuanDasar string          `json:"satuan_dasar"`
+	Takaran     decimal.Decimal `gorm:"type:decimal(14,3)" json:"takaran"`
+	Basis       string          `json:"basis"`
+	Urutan      int             `json:"-"`
+}
+
+func (TemplateResepItem) TableName() string { return "template_resep_item" }

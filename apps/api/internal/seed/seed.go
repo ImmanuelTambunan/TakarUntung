@@ -17,6 +17,8 @@ const (
 	DemoEmail    = "sari@contoh.id"
 	DemoPassword = "rahasia123"
 	StafEmail    = "dimas@contoh.id"
+	// AdminEmail adalah akun pengelola platform untuk demo halaman admin (ADM-01).
+	AdminEmail = "admin@takaruntung.id"
 )
 
 func d(v string) decimal.Decimal { return decimal.RequireFromString(v) }
@@ -48,6 +50,9 @@ type produkSeed struct {
 func Run(db *gorm.DB) error {
 	return db.Transaction(func(tx *gorm.DB) error {
 		if err := hapusDemo(tx); err != nil {
+			return err
+		}
+		if err := seedPlatform(tx); err != nil {
 			return err
 		}
 
@@ -202,4 +207,64 @@ var deskripsiDemo = map[string]*string{
 	"Keripik Tempe Pedas":    strPtr("Keripik tempe dengan cabai pilihan, pedasnya pas. 100 g per kemasan."),
 	"Peyek Kacang":           strPtr("Peyek kacang tanah tipis dan garing, cocok untuk lauk atau camilan."),
 	"Stik Tempe Balado":      strPtr("Stik tempe berbalut bumbu balado manis pedas."),
+}
+
+type templateSeed struct {
+	nama, jenis, deskripsi string
+	unit, menit            int
+	items                  []models.TemplateResepItem
+}
+
+func ti(nama, tipe, satuan, takaran, basis string) models.TemplateResepItem {
+	return models.TemplateResepItem{NamaBahan: nama, Tipe: tipe, SatuanDasar: satuan, Takaran: d(takaran), Basis: basis}
+}
+
+// seedPlatform membuat akun admin dan template resep contoh bila belum ada (tidak menimpa ubahan admin).
+func seedPlatform(tx *gorm.DB) error {
+	var n int64
+	tx.Model(&models.User{}).Where("email = ?", AdminEmail).Count(&n)
+	if n == 0 {
+		hash, _ := auth.HashPassword(DemoPassword)
+		admin := models.User{Nama: "Pengelola TakarUntung", Email: AdminEmail, Password: hash, Role: models.RoleAdmin}
+		if err := tx.Create(&admin).Error; err != nil {
+			return err
+		}
+	}
+
+	pb, pu := models.BasisPerBatch, models.BasisPerUnit
+	list := []templateSeed{
+		{"Keripik Tempe", "camilan", "Keripik tempe tepung beras untuk 20 bungkus. Takaran contoh (DUMMY), sesuaikan dengan resep Anda.", 20, 90, []models.TemplateResepItem{
+			ti("Tempe", "bahan", "g", "2000", pb), ti("Tepung beras", "bahan", "g", "300", pb), ti("Minyak goreng", "bahan", "ml", "1000", pb),
+			ti("Bumbu halus", "bahan", "g", "100", pb), ti("Kantong standing pouch", "kemasan", "pcs", "1", pu), ti("Stiker label", "kemasan", "pcs", "1", pu),
+		}},
+		{"Brownies Panggang", "kue", "Satu loyang 20x20 cm dipotong 16. Takaran contoh (DUMMY).", 16, 75, []models.TemplateResepItem{
+			ti("Tepung terigu", "bahan", "g", "250", pb), ti("Gula pasir", "bahan", "g", "200", pb), ti("Telur ayam", "bahan", "pcs", "4", pb),
+			ti("Mentega", "bahan", "g", "150", pb), ti("Cokelat bubuk", "bahan", "g", "60", pb), ti("Kotak kue", "kemasan", "pcs", "1", pu),
+		}},
+		{"Es Kopi Susu Gula Aren", "minuman", "Sepuluh gelas 250 ml. Takaran contoh (DUMMY).", 10, 30, []models.TemplateResepItem{
+			ti("Kopi bubuk", "bahan", "g", "150", pb), ti("Susu cair", "bahan", "ml", "1500", pb), ti("Gula aren cair", "bahan", "ml", "300", pb),
+			ti("Es batu", "bahan", "g", "1500", pb), ti("Gelas plastik dan tutup", "kemasan", "pcs", "1", pu),
+		}},
+		{"Nasi Ayam Geprek", "makanan_berat", "Sepuluh porsi dengan sambal bawang. Takaran contoh (DUMMY).", 10, 120, []models.TemplateResepItem{
+			ti("Beras", "bahan", "g", "1000", pb), ti("Ayam potong", "bahan", "g", "1500", pb), ti("Tepung bumbu", "bahan", "g", "250", pb),
+			ti("Minyak goreng", "bahan", "ml", "1000", pb), ti("Cabai rawit", "bahan", "g", "150", pb), ti("Kotak nasi", "kemasan", "pcs", "1", pu),
+		}},
+	}
+	for _, ts := range list {
+		tx.Model(&models.TemplateResep{}).Where("nama = ?", ts.nama).Count(&n)
+		if n > 0 {
+			continue
+		}
+		t := models.TemplateResep{Nama: ts.nama, Jenis: ts.jenis, Deskripsi: strPtr(ts.deskripsi), UnitPerBatch: ts.unit, MenitKerjaPerBatch: ts.menit, Aktif: true}
+		if err := tx.Omit("Items").Create(&t).Error; err != nil {
+			return err
+		}
+		for i := range ts.items {
+			ts.items[i].TemplateID, ts.items[i].Urutan = t.ID, i
+			if err := tx.Create(&ts.items[i]).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

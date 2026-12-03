@@ -100,7 +100,7 @@ func (h *Handler) KatalogPublik(c *gin.Context) {
 	slug := strings.ToLower(c.Param("slug"))
 	var u models.Usaha
 	if !reSlug.MatchString(slug) ||
-		h.DB.Where("katalog_slug = ? AND katalog_aktif = ?", slug, true).First(&u).Error != nil {
+		h.DB.Where("katalog_slug = ? AND katalog_aktif = ? AND ditangguhkan_pada IS NULL", slug, true).First(&u).Error != nil {
 		httpx.NotFound(c, "Katalog")
 		return
 	}

@@ -61,7 +61,7 @@ func Migrate(db *gorm.DB) ([]string, error) {
 func Fresh(db *gorm.DB) ([]string, error) {
 	tables := []string{
 		"notifikasi", "penjualan", "dampak_produk", "dampak_harga", "hpp_riwayat",
-		"resep_item", "produk", "harga_bahan", "bahan", "access_tokens", "users", "usaha",
+		"template_resep_item", "template_resep", "resep_item", "produk", "harga_bahan", "bahan", "access_tokens", "users", "usaha",
 		"schema_migrations",
 	}
 	db.Exec("SET FOREIGN_KEY_CHECKS = 0")
