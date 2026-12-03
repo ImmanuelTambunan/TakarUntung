@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/ImmanuelTambunan/TakarUntung/apps/api/internal/auth"
@@ -32,6 +33,10 @@ type usahaReq struct {
 	BiayaTetapBulanan   *decimal.Decimal `json:"biaya_tetap_bulanan"`
 	PembulatanHarga     *int             `json:"pembulatan_harga"`
 	OnboardingSelesai   *bool            `json:"onboarding_selesai"`
+	KatalogAktif        *bool            `json:"katalog_aktif"`
+	KatalogSlug         *string          `json:"katalog_slug"`
+	Whatsapp            *string          `json:"whatsapp"`
+	KatalogDeskripsi    *string          `json:"katalog_deskripsi"`
 }
 
 // UpdateUsaha PUT /usaha (USH-01). Mengubah tarif tenaga atau target margin
@@ -76,6 +81,7 @@ func (h *Handler) UpdateUsaha(c *gin.Context) {
 	if req.PembulatanHarga != nil && (*req.PembulatanHarga < 1 || *req.PembulatanHarga > 100000) {
 		v.Add("pembulatan_harga", "Kelipatan pembulatan antara 1 dan 100.000.")
 	}
+	h.validateKatalog(c, v, &req, u)
 	if !v.OK() {
 		httpx.Invalid(c, v.Errors)
 		return
@@ -101,6 +107,9 @@ func (h *Handler) UpdateUsaha(c *gin.Context) {
 	dihitung := 0
 	err = h.DB.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Save(u).Error; err != nil {
+			if isDuplicate(err) {
+				return errSlugDipakai
+			}
 			return err
 		}
 		if recalc {
@@ -109,6 +118,10 @@ func (h *Handler) UpdateUsaha(c *gin.Context) {
 		}
 		return nil
 	})
+	if errors.Is(err, errSlugDipakai) {
+		httpx.Invalid(c, map[string][]string{"katalog_slug": {"Alamat katalog sudah dipakai usaha lain."}})
+		return
+	}
 	if err != nil {
 		fail(c, err)
 		return

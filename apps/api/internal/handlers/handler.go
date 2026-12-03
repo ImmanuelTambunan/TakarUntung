@@ -20,10 +20,12 @@ type Handler struct {
 	DB      *gorm.DB
 	Cfg     config.Config
 	Limiter *middleware.LoginLimiter
+	// Publik membatasi permintaan katalog publik per IP (tanpa login).
+	Publik *middleware.LoginLimiter
 }
 
 func New(db *gorm.DB, cfg config.Config) *Handler {
-	return &Handler{DB: db, Cfg: cfg, Limiter: middleware.NewLoginLimiter(5, time.Minute)}
+	return &Handler{DB: db, Cfg: cfg, Limiter: middleware.NewLoginLimiter(5, time.Minute), Publik: middleware.NewLoginLimiter(120, time.Minute)}
 }
 
 // scoped membatasi query ke usaha milik pengguna yang sedang masuk.

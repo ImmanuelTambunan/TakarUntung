@@ -78,6 +78,8 @@ func produkRingkas(u *models.Usaha, p *models.Produk, jumlahResep int64) gin.H {
 		"menit_kerja_per_batch": p.MenitKerjaPerBatch,
 		"overhead_per_batch":    p.OverheadPerBatch,
 		"aktif":                 p.Aktif,
+		"tampil_katalog":        p.TampilKatalog,
+		"deskripsi":             p.Deskripsi,
 		"hpp":                   r2p(p.HppTerkini),
 		"margin":                r2p(p.MarginTerkini),
 		"laba_per_unit":         laba,
@@ -163,5 +165,9 @@ func usahaView(u *models.Usaha) gin.H {
 		"biaya_tetap_bulanan":    u.BiayaTetapBulanan,
 		"pembulatan_harga":       u.PembulatanHarga,
 		"onboarding_selesai":     u.OnboardingSelesai,
+		"katalog_aktif":          u.KatalogAktif,
+		"katalog_slug":           u.KatalogSlug,
+		"whatsapp":               u.Whatsapp,
+		"katalog_deskripsi":      u.KatalogDeskripsi,
 	}
 }

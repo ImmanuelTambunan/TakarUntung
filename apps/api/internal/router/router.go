@@ -37,6 +37,9 @@ func New(db *gorm.DB, cfg config.Config) *gin.Engine {
 	api.POST("/auth/register", h.Register)
 	api.POST("/auth/login", h.Login)
 
+	// Katalog publik (KTL-01): tanpa login, hanya harga jual yang tampil.
+	api.GET("/publik/katalog/:slug", h.KatalogPublik)
+
 	// Semua rute di bawah memerlukan token Bearer.
 	a := api.Group("", mw.RequireAuth(db))
 	owner := a.Group("", mw.OwnerOnly())

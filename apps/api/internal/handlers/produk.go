@@ -102,6 +102,8 @@ type produkReq struct {
 	TargetMargin        *decimal.Decimal `json:"target_margin"`
 	HapusTargetMargin   bool             `json:"hapus_target_margin"`
 	Aktif               *bool            `json:"aktif"`
+	TampilKatalog       *bool            `json:"tampil_katalog"`
+	Deskripsi           *string          `json:"deskripsi"`
 }
 
 func (h *Handler) validateProduk(c *gin.Context, req *produkReq, p *models.Produk, create bool) *httpx.Validator {
@@ -148,6 +150,18 @@ func (h *Handler) validateProduk(c *gin.Context, req *produkReq, p *models.Produ
 	if req.Aktif != nil {
 		p.Aktif = *req.Aktif
 	}
+	if req.TampilKatalog != nil {
+		p.TampilKatalog = *req.TampilKatalog
+	}
+	if req.Deskripsi != nil {
+		d := strings.TrimSpace(*req.Deskripsi)
+		v.MaxLen("deskripsi", d, 280, "Deskripsi")
+		if d == "" {
+			p.Deskripsi = nil
+		} else {
+			p.Deskripsi = &d
+		}
+	}
 	return v
 }
 
@@ -162,6 +176,7 @@ func (h *Handler) CreateProduk(c *gin.Context) {
 		BiayaPlatformPersen: decimal.Zero,
 		OverheadPerBatch:    decimal.Zero,
 		Aktif:               true,
+		TampilKatalog:       true,
 		StatusMargin:        models.StatusBelumAdaResep,
 	}
 	v := h.validateProduk(c, &req, &p, true)
@@ -258,7 +273,7 @@ func (h *Handler) UpdateProduk(c *gin.Context) {
 		return
 	}
 	err = h.DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Model(p).Select("nama", "unit_per_batch", "harga_jual", "biaya_platform_persen", "target_margin", "aktif", "updated_at").
+		if err := tx.Model(p).Select("nama", "unit_per_batch", "harga_jual", "biaya_platform_persen", "target_margin", "aktif", "tampil_katalog", "deskripsi", "updated_at").
 			Updates(p).Error; err != nil {
 			return err
 		}
