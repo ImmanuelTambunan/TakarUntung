@@ -76,7 +76,7 @@ const LANGKAH_PEMILIK: Langkah[] = [
     icon: Store,
     judul: "5. Jual lewat katalog online",
     isi: "Aktifkan katalog di Pengaturan, bagikan tautannya, dan pelanggan memesan langsung ke WhatsApp Anda. Modal dan margin tidak pernah tampil di katalog.",
-    href: "/pengaturan",
+    href: "/pengaturan#katalog",
     label: "Atur katalog",
   },
   {

@@ -44,7 +44,7 @@ function BahanList() {
       <PageHeader
         eyebrow="Bahan & kemasan"
         title="Bahan dan kemasan"
-        description="Harga per satuan dasar dipakai menghitung modal semua produk. Catat harga beli baru setiap kali belanja."
+        description="Catat harga beli setiap kali belanja. Modal semua produk ikut dihitung ulang otomatis."
         actions={
           <>
             <ButtonLink href="/bahan/impor" variant="secondary">

@@ -10,28 +10,46 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, toNum } from "@/components/ui/field";
 import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
+import { Tabs } from "@/components/ui/tabs";
 import { InstallCard } from "@/components/pwa/install-card";
 import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { KatalogCard } from "@/components/takar/katalog-settings";
 
+type Bagian = "usaha" | "katalog" | "akun";
+
 export default function PengaturanPage() {
   const { usaha } = useAuth();
+  // tautan /pengaturan#katalog langsung membuka tab katalog; aman dari beda hidrasi karena
+  // halaman baru dirender setelah data usaha dimuat di klien
+  const [bagian, setBagian] = useState<Bagian>(() => (typeof window !== "undefined" && window.location.hash === "#katalog" ? "katalog" : "usaha"));
   if (!usaha) return <Skeleton className="h-96" />;
   return (
     <>
-      <PageHeader eyebrow="Usaha" title="Pengaturan usaha" description="Parameter di sini dipakai menghitung modal semua produk." />
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
-          <UsahaForm usaha={usaha} />
-          <KatalogCard usaha={usaha} />
-        </div>
-        <div className="min-w-0 flex flex-col gap-6 lg:col-span-2">
-          <InstallCard />
-          <StafCard />
-          <DataCard />
-        </div>
+      <PageHeader eyebrow="Usaha" title="Pengaturan" description="Atur data usaha, katalog online untuk pembeli, dan akun staf." />
+      <div className="mb-5">
+        <Tabs
+          label="Bagian pengaturan"
+          value={bagian}
+          onChange={setBagian}
+          tabs={[
+            { value: "usaha", label: "Usaha" },
+            { value: "katalog", label: "Katalog online" },
+            { value: "akun", label: "Staf & data" },
+          ]}
+        />
+      </div>
+      <div className="max-w-3xl">
+        {bagian === "usaha" && <UsahaForm usaha={usaha} />}
+        {bagian === "katalog" && <KatalogCard usaha={usaha} />}
+        {bagian === "akun" && (
+          <div className="flex flex-col gap-6">
+            <StafCard />
+            <InstallCard />
+            <DataCard />
+          </div>
+        )}
       </div>
     </>
   );
@@ -101,19 +119,35 @@ function UsahaForm({ usaha }: { usaha: Usaha }) {
         <Field label="Kota" error={err?.field("kota")}>
           {(p) => <Input {...p} value={form.kota} onChange={f("kota")} />}
         </Field>
-        <Field label="Target margin bawaan" error={err?.field("target_margin")} help="1-90%. Produk dapat punya target sendiri.">
+        <Field
+          label="Target untung"
+          error={err?.field("target_margin")}
+          help="Persen untung dari harga jual yang Anda inginkan, mis. 30%."
+          className="sm:col-span-2"
+        >
           {(p) => <Input {...p} inputMode="decimal" suffix="%" value={form.target_margin} onChange={f("target_margin")} />}
         </Field>
-        <Field label="Tarif tenaga per menit" error={err?.field("tarif_tenaga_per_menit")} help="Mengubahnya menghitung ulang semua produk.">
-          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.tarif_tenaga_per_menit} onChange={f("tarif_tenaga_per_menit")} />}
-        </Field>
-        <UpahLayak perMenit={toNum(form.tarif_tenaga_per_menit)} />
-        <Field label="Biaya tetap bulanan" error={err?.field("biaya_tetap_bulanan")} help="Dipakai untuk titik impas.">
-          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.biaya_tetap_bulanan} onChange={f("biaya_tetap_bulanan")} />}
-        </Field>
-        <Field label="Pembulatan harga saran" error={err?.field("pembulatan_harga")} help="Harga saran dibulatkan ke atas ke kelipatan ini.">
-          {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.pembulatan_harga} onChange={f("pembulatan_harga")} />}
-        </Field>
+        <details
+          className="group rounded-xl border border-garis sm:col-span-2"
+          open={!!(err?.field("tarif_tenaga_per_menit") || err?.field("biaya_tetap_bulanan") || err?.field("pembulatan_harga"))}
+        >
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-arus [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Pengaturan hitungan lanjutan (upah, biaya tetap, pembulatan)</span>
+            <span className="hidden group-open:inline">Tutup pengaturan lanjutan</span>
+          </summary>
+          <div className="grid gap-4 border-t border-garis p-4 sm:grid-cols-2">
+            <Field label="Upah tenaga per menit" error={err?.field("tarif_tenaga_per_menit")} help="Mengubahnya menghitung ulang semua produk.">
+              {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.tarif_tenaga_per_menit} onChange={f("tarif_tenaga_per_menit")} />}
+            </Field>
+            <UpahLayak perMenit={toNum(form.tarif_tenaga_per_menit)} />
+            <Field label="Biaya tetap per bulan" error={err?.field("biaya_tetap_bulanan")} help="Sewa, gaji tetap, cicilan. Untuk target jual per bulan.">
+              {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.biaya_tetap_bulanan} onChange={f("biaya_tetap_bulanan")} />}
+            </Field>
+            <Field label="Pembulatan harga saran" error={err?.field("pembulatan_harga")} help="Harga saran dibulatkan ke atas ke kelipatan ini.">
+              {(p) => <Input {...p} inputMode="numeric" prefix="Rp" value={form.pembulatan_harga} onChange={f("pembulatan_harga")} />}
+            </Field>
+          </div>
+        </details>
         <div className="flex justify-end sm:col-span-2">
           <Button type="submit" loading={save.isPending}>
             Simpan pengaturan
@@ -129,7 +163,10 @@ function StafCard() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ nama: "", email: "", password: "" });
-  const list = useQuery({ queryKey: ["staf"], queryFn: () => api.get<{ data: User[] }>("/staf") });
+  const list = useQuery({
+    queryKey: ["staf"],
+    queryFn: () => api.get<{ data: User[] }>("/staf"),
+  });
   const add = useMutation({
     mutationFn: () => api.post<{ data: User }>("/staf", form),
     onSuccess: (r) => {
@@ -166,7 +203,11 @@ function StafCard() {
               </span>
             </span>
             {u.role === "staff" && (
-              <button onClick={() => del.mutate(u.id)} className="rounded-lg p-1.5 text-teks-2 hover:bg-rugi-50 hover:text-rugi" aria-label={`Hapus akun ${u.nama}`}>
+              <button
+                onClick={() => del.mutate(u.id)}
+                className="rounded-lg p-1.5 text-teks-2 hover:bg-rugi-50 hover:text-rugi"
+                aria-label={`Hapus akun ${u.nama}`}
+              >
                 <Trash2 className="h-4 w-4" />
               </button>
             )}
@@ -188,7 +229,15 @@ function StafCard() {
             {(p) => <Input {...p} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}
           </Field>
           <Field label="Kata sandi awal" error={err?.field("password")} help="Minimal 8 karakter. Sampaikan ke staf secara langsung.">
-            {(p) => <Input {...p} type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+              />
+            )}
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
@@ -236,7 +285,12 @@ function DataCard() {
           <Trash2 className="h-4 w-4" aria-hidden /> Hapus akun dan semua data
         </Button>
       </div>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Hapus akun dan semua data?" description="Usaha, bahan, produk, resep, penjualan, dan akun staf dihapus permanen.">
+      <Modal
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title="Hapus akun dan semua data?"
+        description="Usaha, bahan, produk, resep, penjualan, dan akun staf dihapus permanen."
+      >
         <Field label='Ketik "HAPUS" untuk melanjutkan'>{(p) => <Input {...p} value={teks} onChange={(e) => setTeks(e.target.value)} />}</Field>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setConfirm(false)}>
@@ -258,8 +312,8 @@ function UpahLayak({ perMenit }: { perMenit?: number | null }) {
     <div className="flex gap-3 rounded-xl border border-arus/20 bg-arus-50/60 p-3 text-sm sm:col-span-2">
       <HandCoins className="mt-0.5 h-5 w-5 shrink-0 text-arus" aria-hidden />
       <p className="text-teks">
-        Setara <strong className="tabular">{rupiah(perMenit * 60)}</strong> per jam atau <strong className="tabular">{rupiah(perMenit * 60 * 8)}</strong> per hari
-        kerja 8 jam. Tenaga Anda dan staf dihitung sebagai modal, jadi upahnya ikut tertutup harga jual. Bandingkan dengan upah minimum daerah Anda.
+        Setara <strong className="tabular">{rupiah(perMenit * 60)}</strong> per jam atau <strong className="tabular">{rupiah(perMenit * 60 * 8)}</strong> per
+        hari kerja 8 jam. Tenaga Anda dan staf dihitung sebagai modal, jadi upahnya ikut tertutup harga jual. Bandingkan dengan upah minimum daerah Anda.
       </p>
     </div>
   );

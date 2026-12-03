@@ -29,7 +29,7 @@ export default function DampakPage() {
       <PageHeader
         eyebrow="Efek Domino Harga"
         title="Dampak harga"
-        description="Efek Domino Harga: setiap kali harga bahan dicatat, semua produk yang memakainya dihitung ulang. Produk yang berubah menjadi rugi tampil paling atas."
+        description="Saat harga bahan berubah, lihat produk mana yang ikut terkena. Yang jadi rugi tampil paling atas."
       />
       <div className="mb-5">
         <Tabs

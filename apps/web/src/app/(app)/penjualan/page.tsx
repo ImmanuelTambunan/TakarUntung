@@ -31,9 +31,13 @@ function PenjualanView() {
   const q = useQuery({
     queryKey: ["penjualan", periode],
     queryFn: () =>
-      api.get<Paged<Penjualan> & { meta: { ringkasan: { jumlah_terjual: number; omzet: number; laba: number } } }>(
-        `/penjualan${qs({ dari: tanggalLalu(Number(periode) - 1), per_page: 100 })}`,
-      ),
+      api.get<
+        Paged<Penjualan> & {
+          meta: {
+            ringkasan: { jumlah_terjual: number; omzet: number; laba: number };
+          };
+        }
+      >(`/penjualan${qs({ dari: tanggalLalu(Number(periode) - 1), per_page: 100 })}`),
   });
   const ring = q.data?.meta.ringkasan;
 
@@ -44,7 +48,7 @@ function PenjualanView() {
           Halaman tadi hanya untuk pemilik usaha. Anda dapat mencatat penjualan di sini.
         </p>
       )}
-      <PageHeader eyebrow="Catatan harian" title="Penjualan" description="Catat jumlah terjual per hari. Harga dan modal saat itu disimpan, jadi laba lama tidak berubah saat harga bahan naik." />
+      <PageHeader eyebrow="Catatan harian" title="Penjualan" description="Catat berapa yang terjual hari ini. Untungnya dihitung otomatis." />
       <div className="grid gap-6 lg:grid-cols-3">
         <QuickForm />
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
@@ -61,10 +65,10 @@ function PenjualanView() {
             />
           </div>
           {ring && (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <Stat label="Untung" value={rupiah(ring.laba)} gold tone={ring.laba < 0 ? "text-rugi" : undefined} className="col-span-2 sm:col-span-1" />
+              <Stat label="Pemasukan" value={rupiah(ring.omzet)} />
               <Stat label="Terjual" value={angka(ring.jumlah_terjual)} />
-              <Stat label="Omzet" value={rupiah(ring.omzet)} />
-              <Stat label="Laba aktual" value={rupiah(ring.laba)} gold tone={ring.laba < 0 ? "text-rugi" : undefined} />
             </div>
           )}
           {q.isLoading ? (
@@ -82,12 +86,12 @@ function PenjualanView() {
   );
 }
 
-function Stat({ label, value, gold, tone }: { label: string; value: string; gold?: boolean; tone?: string }) {
+function Stat({ label, value, gold, tone, className = "" }: { label: string; value: string; gold?: boolean; tone?: string; className?: string }) {
   return (
-    <Card className={`relative min-w-0 overflow-hidden p-3 sm:p-4 ${gold ? "border-emas/60 bg-gradient-to-br from-emas-50 to-white" : ""}`}>
+    <Card className={`relative min-w-0 overflow-hidden p-3 sm:p-4 ${gold ? "border-emas/60 bg-gradient-to-br from-emas-50 to-white" : ""} ${className}`}>
       {gold && <span className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-emas/20 blur-xl" aria-hidden />}
       <p className="text-xs font-medium text-teks-2">{label}</p>
-      <p className={`truncate font-display text-sm font-bold tabular sm:text-2xl ${tone ?? "text-laut"}`}>{value}</p>
+      <p className={`truncate font-display text-lg font-bold tabular sm:text-2xl ${tone ?? "text-laut"}`}>{value}</p>
     </Card>
   );
 }
@@ -95,13 +99,24 @@ function Stat({ label, value, gold, tone }: { label: string; value: string; gold
 function QuickForm() {
   const qc = useQueryClient();
   const toast = useToast();
-  const produk = useQuery({ queryKey: ["produk", "aktif"], queryFn: () => api.get<Paged<Produk>>("/produk?per_page=100&aktif=1") });
+  const produk = useQuery({
+    queryKey: ["produk", "aktif"],
+    queryFn: () => api.get<Paged<Produk>>("/produk?per_page=100&aktif=1"),
+  });
   const options = (produk.data?.data ?? []).filter((p) => p.status !== "belum_ada_resep");
-  const [form, setForm] = useState({ produk_id: "", tanggal: hariIni(), jumlah: "" });
+  const [form, setForm] = useState({
+    produk_id: "",
+    tanggal: hariIni(),
+    jumlah: "",
+  });
   const save = useMutation({
-    mutationFn: () => api.post<{ data: Penjualan }>("/penjualan", { ...form, jumlah: toNum(form.jumlah) }),
+    mutationFn: () =>
+      api.post<{ data: Penjualan }>("/penjualan", {
+        ...form,
+        jumlah: toNum(form.jumlah),
+      }),
     onSuccess: (r) => {
-      toast(`${r.data.jumlah} ${r.data.produk_nama} dicatat. Laba ${rupiah(r.data.laba)}.`);
+      toast(`${r.data.jumlah} ${r.data.produk_nama} dicatat. Untung ${rupiah(r.data.laba)}.`);
       setForm((f) => ({ ...f, jumlah: "" }));
       qc.invalidateQueries({ queryKey: ["penjualan"] });
       qc.invalidateQueries({ queryKey: ["insight"] });
@@ -150,6 +165,7 @@ function QuickForm() {
 function SalesTable({ rows, canDelete }: { rows: Penjualan[]; canDelete: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const [batas, setBatas] = useState(20);
   const del = useMutation({
     mutationFn: (id: string) => api.del(`/penjualan/${id}`),
     onSuccess: () => {
@@ -157,44 +173,51 @@ function SalesTable({ rows, canDelete }: { rows: Penjualan[]; canDelete: boolean
       qc.invalidateQueries({ queryKey: ["penjualan"] });
     },
   });
+  // kelompokkan per tanggal agar mudah dibaca di HP
+  const groups: { tgl: string; items: Penjualan[]; laba: number }[] = [];
+  for (const r of rows.slice(0, batas)) {
+    const g = groups[groups.length - 1];
+    if (g && g.tgl === r.tanggal) {
+      g.items.push(r);
+      g.laba += r.laba;
+    } else groups.push({ tgl: r.tanggal, items: [r], laba: r.laba });
+  }
   return (
-    <div className="card overflow-x-auto">
-      <table className="w-full text-sm">
-        <caption className="sr-only">Daftar penjualan</caption>
-        <thead className="border-b border-garis bg-buih/60 text-left text-xs uppercase tracking-wide text-teks-2">
-          <tr>
-            <th className="px-4 py-3 font-medium">Tanggal</th>
-            <th className="px-4 py-3 font-medium">Produk</th>
-            <th className="px-4 py-3 text-right font-medium">Jumlah</th>
-            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Modal/unit</th>
-            <th className="px-4 py-3 text-right font-medium">Laba</th>
-            {canDelete && <th className="px-2 py-3" />}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-garis">
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <td className="whitespace-nowrap px-4 py-2.5">{tanggal(r.tanggal)}</td>
-              <td className="px-4 py-2.5">{r.produk_nama}</td>
-              <td className="px-4 py-2.5 text-right tabular">{angka(r.jumlah)}</td>
-              <td className="hidden px-4 py-2.5 text-right tabular text-teks-2 sm:table-cell">{rupiah(r.hpp_snapshot)}</td>
-              <td className={`px-4 py-2.5 text-right font-medium tabular ${r.laba < 0 ? "text-rugi" : "text-laut"}`}>{rupiah(r.laba)}</td>
-              {canDelete && (
-                <td className="px-2 py-2.5 text-right">
+    <div className="flex flex-col gap-4">
+      {groups.map((g) => (
+        <section key={g.tgl} className="card overflow-hidden" aria-label={`Penjualan ${tanggal(g.tgl)}`}>
+          <header className="flex items-center justify-between gap-3 border-b border-garis bg-buih/60 px-4 py-2 text-sm">
+            <span className="font-semibold text-laut">{tanggal(g.tgl)}</span>
+            <span className={`tabular ${g.laba < 0 ? "text-rugi" : "text-teks-2"}`}>untung {rupiah(g.laba)}</span>
+          </header>
+          <ul className="divide-y divide-garis">
+            {g.items.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-laut">{r.produk_nama}</span>
+                  <span className="text-xs text-teks-2 tabular">{angka(r.jumlah)} terjual</span>
+                </span>
+                <span className={`shrink-0 font-semibold tabular ${r.laba < 0 ? "text-rugi" : "text-laut"}`}>{rupiah(r.laba, { sign: true })}</span>
+                {canDelete && (
                   <button
                     onClick={() => del.mutate(r.id)}
                     disabled={del.isPending}
-                    className="rounded-lg p-1.5 text-teks-2 hover:bg-rugi-50 hover:text-rugi"
+                    className="shrink-0 rounded-lg p-1.5 text-teks-2 hover:bg-rugi-50 hover:text-rugi"
                     aria-label={`Hapus penjualan ${r.produk_nama} ${tanggal(r.tanggal)}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {rows.length > batas && (
+        <Button variant="secondary" onClick={() => setBatas((b) => b + 30)}>
+          Tampilkan lebih banyak ({rows.length - batas} lagi)
+        </Button>
+      )}
     </div>
   );
 }
