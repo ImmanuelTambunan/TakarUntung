@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, toNum } from "@/components/ui/field";
 import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
+import { InstallCard } from "@/components/pwa/install-card";
 import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
@@ -27,6 +28,7 @@ export default function PengaturanPage() {
           <KatalogCard usaha={usaha} />
         </div>
         <div className="min-w-0 flex flex-col gap-6 lg:col-span-2">
+          <InstallCard />
           <StafCard />
           <DataCard />
         </div>
