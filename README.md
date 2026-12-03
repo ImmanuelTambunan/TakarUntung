@@ -22,7 +22,7 @@ Masalah yang dijawab: pelaku UMKM sering hanya menghitung bahan baku, menahan ha
 | Dashboard | Efek Domino Harga |
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Dampak harga](docs/screenshots/dampak-harga.png) |
-| **Resep & HPP** | **Simulasi** |
+| **Resep & modal** | **Simulasi** |
 | ![Detail produk](docs/screenshots/detail-produk.png) | ![Simulasi](docs/screenshots/simulasi.png) |
 | **Landing** | **Ponsel (390 px)** |
 | ![Landing](docs/screenshots/landing.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard ponsel" width="260"> |
@@ -104,11 +104,12 @@ Semua 13 fitur Must Have PRD, semua Should Have (penjualan, laba aktual, insight
 - **Harga saran**: `HPP / (1 − target margin − biaya platform)`, dibulatkan ke atas ke kelipatan Rp500.
 - **Efek Domino Harga**: mencatat harga beli baru langsung menghitung ulang semua produk yang memakainya; produk yang berubah menjadi rugi tampil paling atas.
 - **Simulasi bagaimana-kalau**: penggeser persen harga bahan tanpa mengubah data.
-- **Dashboard kesehatan margin** dengan **Indikator Kedalaman Margin**.
+- **Dashboard satu pesan**: begitu dibuka, pemilik langsung membaca satu kalimat ("2 produk untungnya tipis"), dua angka 30 hari, dan daftar **Perlu dicek** dalam bahasa sehari-hari. Grafik, untung bersih, dan dampak harga ada di **Tampilkan rincian**.
+- **Bahasa sederhana, rincian bertahap**: istilah teknis diganti kata sehari-hari (modal, untung, sekali masak); resep tampil ringkas dan baru jadi formulir saat **Ubah resep** ditekan; pengaturan lanjutan (upah per menit, biaya tetap, pembulatan) disembunyikan di balik satu tombol. Indikator Kedalaman Margin tetap ada di daftar dan detail produk.
 - **Katalog online + pesan via WhatsApp**: halaman jualan publik `/k/{alamat}` tanpa login. Pembeli memilih produk dan jumlah, lalu pesanan terkirim ke WhatsApp usaha. Harga yang tampil adalah harga yang sudah dihitung; modal dan margin tetap rahasia. Demo: `/k/keripik-bu-sari`.
 - **Bisa dipasang di ponsel (PWA)**: manifes, ikon, dan service worker membuat TakarUntung bisa ditambahkan ke layar utama. Saat sinyal hilang, halaman dan data terakhir yang pernah dibuka tetap tampil dengan penanda offline; menyimpan perubahan menunggu koneksi. Data tersimpan dihapus saat keluar akun. Service worker hanya aktif pada build produksi (`npm run build && npm start`).
 - **Impor bahan dari CSV**: unggah daftar belanja dari Excel atau Google Sheets (koma atau titik koma, angka `36.000` atau `36000`). Pratinjau menandai bahan baru, harga baru, yang dilewati, dan baris bergalat sebelum apa pun disimpan; harga baru untuk bahan yang sudah ada menjalankan Efek Domino. Contoh berkas: `apps/web/public/contoh-impor-bahan.csv`.
-- **Admin platform dan template resep**: akun admin melihat statistik agregat (usaha aktif, kesehatan margin seluruh UMKM, jenis usaha), menangguhkan atau membuka kembali usaha, serta mengelola template resep. Pemilik membuat produk lewat **Dari template**; bahan yang belum ada dibuat otomatis. Admin tidak dapat membuka HPP, resep, atau penjualan usaha mana pun.
+- **Admin platform dan template resep**: akun admin melihat statistik agregat (usaha aktif, kesehatan margin seluruh UMKM, jenis usaha), menangguhkan atau membuka kembali usaha, serta mengelola template resep. Pemilik membuat produk lewat **Tambah produk → Pakai contoh resep**; bahan yang belum ada dibuat otomatis. Admin tidak dapat membuka HPP, resep, atau penjualan usaha mana pun.
 - **Panduan pengguna baru**: tur singkat muncul sekali setelah onboarding (pemilik: Bahan, Resep, Efek Domino, Simulasi, Katalog; staf: Penjualan), bisa dibuka lagi lewat tombol **?** di bilah atas.
 
 Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-sistem.md). Token warna dan komponen ada di [docs/design-system.md](docs/design-system.md). Alur demo ada di [docs/skrip-demo.md](docs/skrip-demo.md).
