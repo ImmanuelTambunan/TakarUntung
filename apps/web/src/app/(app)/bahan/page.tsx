@@ -4,12 +4,12 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Package, Plus, Search, Wheat } from "lucide-react";
+import { ChevronRight, FileSpreadsheet, Package, Plus, Search, Wheat } from "lucide-react";
 import { api, ApiError, qs } from "@/lib/api";
 import type { Bahan, Paged } from "@/lib/types";
 import { rupiah, satuanLabel } from "@/lib/format";
 import { toNum, Input } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
@@ -46,9 +46,14 @@ function BahanList() {
         title="Bahan dan kemasan"
         description="Harga per satuan dasar dipakai menghitung modal semua produk. Catat harga beli baru setiap kali belanja."
         actions={
-          <Button onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4" aria-hidden /> Tambah bahan
-          </Button>
+          <>
+            <ButtonLink href="/bahan/impor" variant="secondary">
+              <FileSpreadsheet className="h-4 w-4" aria-hidden /> Impor CSV
+            </ButtonLink>
+            <Button onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden /> Tambah bahan
+            </Button>
+          </>
         }
       />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

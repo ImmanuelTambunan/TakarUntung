@@ -1,4 +1,4 @@
-export type Role = "owner" | "staff";
+export type Role = "owner" | "staff" | "admin";
 export type Status = "belum_ada_resep" | "sehat" | "tipis" | "rugi";
 export type Tipe = "bahan" | "kemasan";
 export type Satuan = "g" | "ml" | "pcs";
@@ -30,7 +30,8 @@ export interface Usaha {
 export interface AuthPayload {
   token: string;
   user: User;
-  usaha: Usaha;
+  /** null untuk admin platform (ADM-01). */
+  usaha: Usaha | null;
 }
 
 export interface Bahan {
@@ -259,4 +260,81 @@ export interface KatalogPublik {
     slug: string;
   };
   produk: { id: string; nama: string; deskripsi: string | null; harga_jual: number }[];
+}
+
+// IMP-01: impor bahan dari CSV
+export type AksiImpor = "baru" | "perbarui_harga" | "lewati" | "galat";
+
+export interface BarisImpor {
+  baris: number;
+  nama: string;
+  tipe: Tipe | "";
+  satuan_dasar: Satuan | "";
+  satuan_beli: string;
+  jumlah_beli: number | null;
+  harga_beli: number | null;
+  harga_per_satuan: number | null;
+  aksi: AksiImpor;
+  pesan: string;
+}
+
+export interface HasilImpor {
+  baris: BarisImpor[];
+  ringkasan: Record<AksiImpor, number>;
+  disimpan: boolean;
+}
+
+// ADM-01: template resep dan admin platform
+export interface TemplateItem {
+  nama_bahan: string;
+  tipe: Tipe;
+  satuan_dasar: Satuan;
+  takaran: number;
+  basis: Basis;
+  tersedia?: boolean;
+  ada_harga?: boolean;
+}
+
+export interface TemplateResep {
+  id: string;
+  nama: string;
+  jenis: string;
+  jenis_label: string;
+  deskripsi: string | null;
+  unit_per_batch: number;
+  menit_kerja_per_batch: number;
+  aktif?: boolean;
+  cocok_jenis?: boolean;
+  items: TemplateItem[];
+  updated_at: string;
+}
+
+export interface AdminRingkasan {
+  usaha_total: number;
+  usaha_baru_30_hari: number;
+  usaha_aktif_7_hari: number;
+  usaha_ditangguhkan: number;
+  katalog_aktif: number;
+  pengguna: { pemilik: number; staf: number };
+  produk_aktif: number;
+  status_margin: Record<Status, number>;
+  penjualan_30_hari: number;
+  perubahan_harga_30_hari: number;
+  template_aktif: number;
+  jenis_usaha: Record<string, number>;
+}
+
+export interface AdminUsaha {
+  id: string;
+  nama: string;
+  jenis: string;
+  kota: string | null;
+  pemilik: { nama: string | null; email: string | null };
+  jumlah_staf: number;
+  jumlah_produk: number;
+  produk_rugi: number;
+  katalog_aktif: boolean;
+  terakhir_aktif: string | null;
+  ditangguhkan_pada: string | null;
+  created_at: string;
 }
