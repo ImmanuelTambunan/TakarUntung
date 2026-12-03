@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, getToken, setToken } from "./api";
+import { clearApiCache } from "./pwa";
 import type { AuthPayload, User, Usaha } from "./types";
 
 interface AuthState {
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(
     (p: AuthPayload) => {
       qc.clear();
+      void clearApiCache();
       setToken(p.token);
       setUser(p.user);
       setUsaha(p.usaha);
@@ -69,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setUsaha(null);
     qc.clear();
+    await clearApiCache();
   }, [qc]);
 
   const value = useMemo<AuthState>(
