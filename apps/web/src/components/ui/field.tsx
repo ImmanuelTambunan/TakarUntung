@@ -62,6 +62,40 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
   );
 });
 
+export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
+  { className = "", ...rest },
+  ref,
+) {
+  return <textarea ref={ref} className={`${inputBase} h-auto min-h-24 resize-y border-garis py-2.5 focus:border-arus ${className}`} {...rest} />;
+});
+
+/** Tombol geser ya/tidak yang dapat diakses (role switch). */
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${checked ? "bg-arus" : "bg-laut/15"}`}
+    >
+      <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5.5" : "translate-x-0.5"}`} />
+    </button>
+  );
+}
+
 /** Mengubah isian teks menjadi angka; string kosong menjadi undefined. */
 export function toNum(v: string): number | undefined {
   if (v.trim() === "") return undefined;

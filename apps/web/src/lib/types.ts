@@ -21,6 +21,10 @@ export interface Usaha {
   biaya_tetap_bulanan: number;
   pembulatan_harga: number;
   onboarding_selesai: boolean;
+  katalog_aktif: boolean;
+  katalog_slug: string | null;
+  whatsapp: string | null;
+  katalog_deskripsi: string | null;
 }
 
 export interface AuthPayload {
@@ -61,6 +65,8 @@ export interface Produk {
   menit_kerja_per_batch: number;
   overhead_per_batch: number;
   aktif: boolean;
+  tampil_katalog: boolean;
+  deskripsi: string | null;
   hpp: number | null;
   margin: number | null;
   laba_per_unit: number | null;
@@ -240,4 +246,17 @@ export interface ListMeta {
 export interface Paged<T> {
   data: T[];
   meta: ListMeta;
+}
+
+/** Respons GET /publik/katalog/{slug}: tanpa HPP, margin, atau resep. */
+export interface KatalogPublik {
+  usaha: {
+    nama: string;
+    jenis: string;
+    kota: string | null;
+    deskripsi: string | null;
+    whatsapp: string | null;
+    slug: string;
+  };
+  produk: { id: string; nama: string; deskripsi: string | null; harga_jual: number }[];
 }
