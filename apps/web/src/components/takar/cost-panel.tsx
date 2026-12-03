@@ -35,14 +35,19 @@ export function CostPanel({ produk }: { produk: ProdukDetail }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-1 text-sm text-teks-2">
-              Modal per unit (HPP) <Hint>Harga Pokok Produksi: semua biaya untuk membuat satu unit, termasuk tenaga dan overhead, bukan hanya bahan.</Hint>
+              Modal per unit <Hint>Harga Pokok Produksi: semua biaya untuk membuat satu unit, termasuk tenaga dan overhead, bukan hanya bahan.</Hint>
             </p>
             <p className="font-display text-4xl font-bold tabular text-laut">{rupiah(h.hpp)}</p>
           </div>
           <MarginDepth margin={h.margin} target={h.target_margin} status={h.status} size="md" />
         </div>
 
-        <div className="mt-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label="Komposisi modal per komponen">
+        <details className="group mt-3">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-arus hover:underline [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Lihat dari mana modal ini</span>
+            <span className="hidden group-open:inline">Tutup rincian modal</span>
+          </summary>
+        <div className="mt-3 flex h-3 overflow-hidden rounded-full" role="img" aria-label="Komposisi modal per komponen">
           {KOMPONEN.map((k) => (
             <span key={k.key} style={{ width: `${(h.rincian[k.key] / total) * 100}%`, background: k.color }} />
           ))}
@@ -58,6 +63,7 @@ export function CostPanel({ produk }: { produk: ProdukDetail }) {
             </div>
           ))}
         </dl>
+        </details>
         {h.harga_kosong.length > 0 && (
           <p className="mt-3 rounded-lg bg-tipis-50 px-3 py-2 text-xs text-tipis">
             Harga belum dicatat untuk {h.harga_kosong.join(", ")}, sehingga dihitung Rp0. Modal sebenarnya lebih tinggi.
@@ -70,15 +76,15 @@ export function CostPanel({ produk }: { produk: ProdukDetail }) {
             <dd className="font-semibold tabular">{rupiah(produk.harga_jual)}</dd>
           </div>
           <div>
-            <dt className="text-teks-2">Biaya platform ({persen(produk.biaya_platform_persen)})</dt>
+            <dt className="text-teks-2">Potongan aplikasi ({persen(produk.biaya_platform_persen)})</dt>
             <dd className="font-semibold tabular">{rupiah(h.rincian.platform)}</dd>
           </div>
           <div>
-            <dt className="text-teks-2">Laba per unit</dt>
+            <dt className="text-teks-2">Untung per unit</dt>
             <dd className={`font-display text-xl font-bold tabular ${h.laba_per_unit < 0 ? "text-rugi" : "text-laut"}`}>{rupiah(h.laba_per_unit)}</dd>
           </div>
           <div>
-            <dt className="text-teks-2">Margin</dt>
+            <dt className="text-teks-2">Persen untung</dt>
             <dd className="flex items-center gap-2">
               <span className="font-display text-xl font-bold tabular text-laut">{persen(h.margin)}</span>
               <StatusBadge status={h.status} />
@@ -89,11 +95,11 @@ export function CostPanel({ produk }: { produk: ProdukDetail }) {
       <Rekomendasi produk={produk} />
       <Card className="p-4 sm:p-5">
         <h2 className="flex items-center gap-1 text-base font-semibold">
-          Titik impas bulanan <Hint>Jumlah unit yang harus terjual per bulan agar laba menutup biaya tetap usaha.</Hint>
+          Target jual per bulan <Hint>Titik impas: jumlah unit yang harus terjual per bulan agar untungnya menutup biaya tetap usaha (sewa, gaji, dll.).</Hint>
         </h2>
         {produk.bep.tercapai ? (
           <p className="mt-1 text-sm text-teks-2">
-            <span className="font-display text-2xl font-bold tabular text-laut">{angka(produk.bep.unit_per_bulan)}</span> unit per bulan untuk menutup biaya tetap{" "}
+            <span className="font-display text-2xl font-bold tabular text-laut">{angka(produk.bep.unit_per_bulan)}</span> unit per bulan agar balik modal biaya tetap{" "}
             {rupiah(produk.bep.biaya_tetap_bulanan)}.
           </p>
         ) : (

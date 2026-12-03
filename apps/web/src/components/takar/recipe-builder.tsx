@@ -81,8 +81,8 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
     <Card className="p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Resep per batch</h2>
-          <p className="text-sm text-teks-2">Satu batch menghasilkan {y} unit. Kemasan selalu dihitung per unit.</p>
+          <h2 className="text-lg font-semibold">Resep sekali masak</h2>
+          <p className="text-sm text-teks-2">Sekali masak jadi {y} unit. Isi bahan yang dipakai dan takarannya.</p>
         </div>
       </div>
 
@@ -99,8 +99,8 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
           <div className="hidden grid-cols-[minmax(0,1fr)_7rem_7.5rem_6rem_2.25rem] gap-2 px-1 text-xs font-medium uppercase tracking-wide text-teks-2 md:grid">
             <span>Bahan</span>
             <span>Takaran</span>
-            <span>Basis</span>
-            <span className="text-right">Biaya/batch</span>
+            <span>Dipakai</span>
+            <span className="text-right">Biaya</span>
             <span />
           </div>
           {rows.map((r, i) => {
@@ -152,11 +152,11 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
                   disabled={b?.tipe === "kemasan"}
                   onChange={(e) => update(r.key, { basis: e.target.value as Basis })}
                 >
-                  <option value="per_batch">per batch</option>
+                  <option value="per_batch">sekali masak</option>
                   <option value="per_unit">per unit</option>
                 </Select>
                 <p className="flex h-11 items-center justify-end text-sm tabular text-laut md:justify-end">
-                  <span className="mr-auto pr-2 text-xs text-teks-2 md:hidden">Biaya/batch</span>
+                  <span className="mr-auto pr-2 text-xs text-teks-2 md:hidden">Biaya sekali masak</span>
                   {rupiah(preview[i].batch)}
                 </p>
                 <button
@@ -187,27 +187,27 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
       <div className="mt-5 grid gap-3 border-t border-garis pt-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="menit" className="flex items-center gap-1 text-sm font-medium text-laut">
-            Menit kerja per batch <Hint>Total waktu orang bekerja untuk satu batch: menyiapkan, memasak, mengemas. Dikali tarif tenaga per menit.</Hint>
+            Lama kerja sekali masak <Hint>Total waktu orang bekerja untuk sekali masak: menyiapkan, memasak, mengemas. Dikali tarif tenaga per menit.</Hint>
           </label>
           <Input id="menit" inputMode="numeric" suffix="menit" value={menit} onChange={(e) => setMenit(e.target.value)} aria-invalid={err?.field("menit_kerja_per_batch") ? true : undefined} />
           {err?.field("menit_kerja_per_batch") && <p className="text-xs text-rugi">{err.field("menit_kerja_per_batch")}</p>}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="overhead" className="flex items-center gap-1 text-sm font-medium text-laut">
-            Overhead per batch <Hint>Gas, listrik, air, dan penyusutan alat yang terpakai untuk satu batch.</Hint>
+            Gas, listrik, dll. <Hint>Overhead: gas, listrik, air, dan penyusutan alat yang terpakai untuk sekali masak.</Hint>
           </label>
           <Input id="overhead" inputMode="numeric" prefix="Rp" value={overhead} onChange={(e) => setOverhead(e.target.value)} aria-invalid={err?.field("overhead_per_batch") ? true : undefined} />
           {err?.field("overhead_per_batch") && <p className="text-xs text-rugi">{err.field("overhead_per_batch")}</p>}
         </div>
         <div className="flex flex-col justify-end rounded-lg bg-buih px-3 py-2">
-          <span className="text-xs text-teks-2">Bahan + kemasan per batch (pratinjau)</span>
+          <span className="text-xs text-teks-2">Bahan + kemasan sekali masak</span>
           <span className="font-display text-xl font-bold tabular text-laut">{rupiah(totalBatch)}</span>
         </div>
       </div>
       {err && Object.keys(err.errors).length === 0 && <p className="mt-3 text-sm text-rugi">{err.message}</p>}
       <div className="sticky bottom-16 -mx-4 mt-4 border-t border-garis bg-white/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
         <Button className="w-full md:w-auto" size="lg" onClick={() => save.mutate()} loading={save.isPending}>
-          Simpan resep dan hitung HPP
+          Simpan dan hitung modal
         </Button>
       </div>
     </Card>

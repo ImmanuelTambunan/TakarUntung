@@ -35,7 +35,11 @@ function Detail() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "resep");
   const [edit, setEdit] = useState(false);
-  const q = useQuery({ queryKey: ["produk", id], queryFn: () => api.get<{ data: ProdukDetail }>(`/produk/${id}`) });
+  const [ubahResep, setUbahResep] = useState(false);
+  const q = useQuery({
+    queryKey: ["produk", id],
+    queryFn: () => api.get<{ data: ProdukDetail }>(`/produk/${id}`),
+  });
 
   if (q.isLoading) return <Skeleton className="h-[32rem]" />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
@@ -55,9 +59,7 @@ function Detail() {
             {!p.aktif && <span className="text-sm text-teks-2">nonaktif</span>}
           </div>
           <p className="mt-1 text-sm text-teks-2 tabular">
-            Jual {rupiah(p.harga_jual)} · {p.unit_per_batch} unit per batch · platform {persen(p.biaya_platform_persen)} · target{" "}
-            {persen(p.target_margin_efektif, 0)}
-            {p.target_margin === null && " (bawaan usaha)"}
+            Dijual {rupiah(p.harga_jual)} · target untung {persen(p.target_margin_efektif, 0)}
           </p>
         </div>
         <Button variant="secondary" onClick={() => setEdit(true)}>
@@ -77,9 +79,9 @@ function Detail() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { value: "resep", label: "Resep & HPP" },
-            { value: "simulasi", label: "Simulasi" },
-            { value: "riwayat", label: "Riwayat HPP" },
+            { value: "resep", label: "Resep & modal" },
+            { value: "simulasi", label: "Coba harga" },
+            { value: "riwayat", label: "Riwayat" },
           ]}
         />
       </div>
@@ -87,9 +89,27 @@ function Detail() {
       {tab === "resep" && (
         <div className="grid gap-6 lg:grid-cols-5">
           <div className="min-w-0 lg:col-span-3">
-            <RecipeBuilder key={p.updated_at + p.resep.length} produk={p} onSaved={setData} />
+            {p.resep.length > 0 && !ubahResep ? (
+              <ResepRingkas produk={p} onUbah={() => setUbahResep(true)} />
+            ) : (
+              <>
+                {ubahResep && (
+                  <button type="button" onClick={() => setUbahResep(false)} className="mb-2 text-sm font-semibold text-arus hover:underline">
+                    ← Batal, kembali ke ringkasan resep
+                  </button>
+                )}
+                <RecipeBuilder
+                  key={p.updated_at + p.resep.length}
+                  produk={p}
+                  onSaved={(d) => {
+                    setData(d);
+                    setUbahResep(false);
+                  }}
+                />
+              </>
+            )}
           </div>
-          <div className="min-w-0 lg:col-span-2">
+          <div className="order-first min-w-0 lg:order-none lg:col-span-2">
             <CostPanel produk={p} />
           </div>
         </div>
@@ -101,8 +121,52 @@ function Detail() {
   );
 }
 
+/** Tampilan resep yang ringkas dan hanya-baca; editor dibuka lewat tombol "Ubah resep". */
+function ResepRingkas({ produk, onUbah }: { produk: ProdukDetail; onUbah: () => void }) {
+  return (
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">Resep</h2>
+          <p className="text-sm text-teks-2">
+            Sekali masak jadi {produk.unit_per_batch} unit · {produk.resep.length} bahan
+          </p>
+        </div>
+        <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={onUbah}>
+          <Pencil className="h-4 w-4" aria-hidden /> Ubah resep
+        </Button>
+      </div>
+      <ul className="mt-3 divide-y divide-garis/70 text-sm">
+        {produk.resep.map((r) => (
+          <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+            <span className="min-w-0">
+              <span className="block truncate font-medium text-laut">{r.nama}</span>
+              <span className="text-xs text-teks-2 tabular">
+                {r.takaran.toLocaleString("id-ID")} {r.satuan} {r.basis === "per_unit" ? "per unit" : "per masak"}
+                {r.harga_per_satuan === null && <span className="text-tipis"> · harga belum dicatat</span>}
+              </span>
+            </span>
+            <span className="shrink-0 tabular text-teks">
+              {rupiah(r.biaya_per_unit)}
+              <span className="text-xs text-teks-2">/unit</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {(produk.menit_kerja_per_batch > 0 || produk.overhead_per_batch > 0) && (
+        <p className="mt-3 rounded-lg bg-buih px-3 py-2 text-xs text-teks-2">
+          Ditambah {produk.menit_kerja_per_batch} menit kerja dan {rupiah(produk.overhead_per_batch)} gas/listrik per masak.
+        </p>
+      )}
+    </Card>
+  );
+}
+
 function Riwayat({ produk }: { produk: ProdukDetail }) {
-  const q = useQuery({ queryKey: ["hpp-riwayat", produk.id, produk.updated_at], queryFn: () => api.get<{ data: HppRiwayat[] }>(`/produk/${produk.id}/hpp-riwayat`) });
+  const q = useQuery({
+    queryKey: ["hpp-riwayat", produk.id, produk.updated_at],
+    queryFn: () => api.get<{ data: HppRiwayat[] }>(`/produk/${produk.id}/hpp-riwayat`),
+  });
   if (q.isLoading) return <Skeleton className="h-72" />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const rows = q.data!.data;
@@ -111,7 +175,14 @@ function Riwayat({ produk }: { produk: ProdukDetail }) {
     <Card className="p-4 sm:p-5">
       <h2 className="text-lg font-semibold">Tren margin</h2>
       <div className="mt-3">
-        <MarginTrendChart points={rows.map((r) => ({ waktu: r.dihitung_pada, margin: r.margin, hpp: r.hpp }))} target={produk.target_margin_efektif} />
+        <MarginTrendChart
+          points={rows.map((r) => ({
+            waktu: r.dihitung_pada,
+            margin: r.margin,
+            hpp: r.hpp,
+          }))}
+          target={produk.target_margin_efektif}
+        />
       </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
@@ -196,7 +267,12 @@ function EditProdukModal({ open, onClose, produk, onSaved }: { open: boolean; on
   const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   return (
-    <Modal open={open} onClose={onClose} title={`Ubah ${produk.nama}`} description="Perubahan harga jual, platform, atau target langsung menghitung ulang margin.">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={`Ubah ${produk.nama}`}
+      description="Perubahan harga jual, platform, atau target langsung menghitung ulang margin."
+    >
       <form
         className="grid gap-4 sm:grid-cols-2"
         onSubmit={(e) => {
@@ -219,7 +295,12 @@ function EditProdukModal({ open, onClose, produk, onSaved }: { open: boolean; on
         <Field label="Target margin khusus" error={err?.field("target_margin")} help="Kosongkan untuk memakai target bawaan usaha.">
           {(p) => <Input {...p} inputMode="decimal" suffix="%" value={form.target_margin} onChange={f("target_margin")} />}
         </Field>
-        <Field label="Deskripsi untuk katalog" error={err?.field("deskripsi")} className="sm:col-span-2" help={`${form.deskripsi.length}/280 · tampil di katalog online`}>
+        <Field
+          label="Deskripsi untuk katalog"
+          error={err?.field("deskripsi")}
+          className="sm:col-span-2"
+          help={`${form.deskripsi.length}/280 · tampil di katalog online`}
+        >
           {(p) => (
             <Textarea
               {...p}

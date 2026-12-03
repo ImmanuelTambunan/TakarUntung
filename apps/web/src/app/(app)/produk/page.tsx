@@ -4,19 +4,18 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronRight, LayoutTemplate, Plus, Search, Store } from "lucide-react";
+import { ChevronRight, LayoutTemplate, Plus, Search } from "lucide-react";
 import { api, ApiError, qs } from "@/lib/api";
 import type { Paged, Produk, Status } from "@/lib/types";
 import { rupiah } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useDebounced } from "@/lib/hooks";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input, Select, toNum } from "@/components/ui/field";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, StatusBadge } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
 import { MarginDepth } from "@/components/takar/margin-depth";
-import { MarginBar } from "@/components/takar/margin-bar";
 import { ProdukFields, type ProdukFormState } from "@/components/takar/forms";
 import { TemplatePicker } from "@/components/takar/template-picker";
 
@@ -59,16 +58,10 @@ function ProdukList() {
       <PageHeader
         eyebrow="Katalog produk"
         title="Produk"
-        description={isOwner ? "Modal per unit (HPP), laba, dan margin setiap produk dihitung dari resepnya." : "Daftar produk yang tersedia untuk dicatat penjualannya."}
+        description={isOwner ? "Modal dan untung tiap produk dihitung otomatis dari resepnya." : "Daftar produk yang tersedia untuk dicatat penjualannya."}
         actions={
           isOwner && (
             <>
-              <ButtonLink href="/pengaturan#katalog" variant="secondary">
-                <Store className="h-4 w-4" aria-hidden /> Katalog online
-              </ButtonLink>
-              <Button variant="secondary" onClick={() => setTpl(true)}>
-                <LayoutTemplate className="h-4 w-4" aria-hidden /> Dari template
-              </Button>
               <Button onClick={() => setOpen(true)}>
                 <Plus className="h-4 w-4" aria-hidden /> Tambah produk
               </Button>
@@ -86,7 +79,7 @@ function ProdukList() {
             { value: "sehat", label: "Sehat", count: counts.sehat ?? 0 },
             { value: "tipis", label: "Tipis", count: counts.tipis ?? 0 },
             { value: "rugi", label: "Rugi", count: counts.rugi ?? 0 },
-            { value: "belum_ada_resep", label: "Belum ada resep", count: counts.belum_ada_resep ?? 0 },
+            { value: "belum_ada_resep", label: "Belum lengkap", count: counts.belum_ada_resep ?? 0 },
           ]}
         />
         <div className="flex min-w-0 gap-2">
@@ -97,8 +90,8 @@ function ProdukList() {
           <div className="w-36 shrink-0 sm:w-44">
             <Select className="text-sm" value={urut} onChange={(e) => setUrut(e.target.value)} aria-label="Urutkan">
               <option value="">Nama A-Z</option>
-              <option value="margin_asc">Margin terendah</option>
-              <option value="margin_desc">Margin tertinggi</option>
+              <option value="margin_asc">Untung terkecil</option>
+              <option value="margin_desc">Untung terbesar</option>
               <option value="terbaru">Terbaru</option>
             </Select>
           </div>
@@ -124,7 +117,16 @@ function ProdukList() {
           ))}
         </ul>
       )}
-      {isOwner && <TambahProdukModal open={open} onClose={() => setOpen(false)} />}
+      {isOwner && (
+        <TambahProdukModal
+          open={open}
+          onClose={() => setOpen(false)}
+          onTemplate={() => {
+            setOpen(false);
+            setTpl(true);
+          }}
+        />
+      )}
       {isOwner && <TemplatePicker open={tpl} onClose={() => setTpl(false)} />}
     </>
   );
@@ -151,20 +153,17 @@ function ProdukCard({ p, linked }: { p: Produk; linked: boolean }) {
           <h2 className="truncate font-display text-base font-bold text-laut">{p.nama}</h2>
           <StatusBadge status={p.status} className="shrink-0" />
         </div>
-        <div className="mt-2">
-          <MarginBar margin={p.margin} target={p.target_margin_efektif} status={p.status} />
-        </div>
         <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
           <div className="min-w-0 rounded-lg bg-buih px-2 py-1.5">
             <dt className="text-[11px] text-teks-2">Harga jual</dt>
             <dd className="truncate tabular font-semibold text-laut">{rupiah(p.harga_jual)}</dd>
           </div>
           <div className="min-w-0 rounded-lg bg-buih px-2 py-1.5">
-            <dt className="text-[11px] text-teks-2">Modal (HPP)</dt>
+            <dt className="text-[11px] text-teks-2">Modal</dt>
             <dd className="truncate tabular font-semibold text-laut">{rupiah(p.hpp)}</dd>
           </div>
           <div className={`min-w-0 rounded-lg px-2 py-1.5 ${rugi ? "bg-rugi-50" : "bg-arus-50"}`}>
-            <dt className="text-[11px] text-teks-2">Laba/unit</dt>
+            <dt className="text-[11px] text-teks-2">Untung</dt>
             <dd className={`truncate tabular font-bold ${rugi ? "text-rugi" : "text-arus-700"}`}>{rupiah(p.laba_per_unit)}</dd>
           </div>
         </dl>
@@ -182,7 +181,7 @@ function ProdukCard({ p, linked }: { p: Produk; linked: boolean }) {
   );
 }
 
-function TambahProdukModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function TambahProdukModal({ open, onClose, onTemplate }: { open: boolean; onClose: () => void; onTemplate: () => void }) {
   const router = useRouter();
   const [form, setForm] = useState<ProdukFormState>({ nama: "", unit_per_batch: "", harga_jual: "", biaya_platform_persen: "0" });
   const add = useMutation({
@@ -198,6 +197,17 @@ function TambahProdukModal({ open, onClose }: { open: boolean; onClose: () => vo
   const err = add.error instanceof ApiError ? add.error : null;
   return (
     <Modal open={open} onClose={onClose} title="Tambah produk" description="Setelah disimpan, Anda langsung menyusun resepnya.">
+      <button
+        type="button"
+        onClick={onTemplate}
+        className="mb-4 flex w-full items-center gap-3 rounded-xl border border-dashed border-arus/50 bg-arus-50/50 px-3 py-2.5 text-left text-sm hover:bg-arus-50"
+      >
+        <LayoutTemplate className="h-5 w-5 shrink-0 text-arus" aria-hidden />
+        <span>
+          <span className="block font-semibold text-laut">Bingung mulai dari mana? Pakai contoh resep</span>
+          <span className="text-xs text-teks-2">Pilih contoh yang mirip produk Anda, lalu sesuaikan.</span>
+        </span>
+      </button>
       <form
         className="grid gap-4 sm:grid-cols-2"
         onSubmit={(e) => {
