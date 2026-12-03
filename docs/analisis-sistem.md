@@ -64,7 +64,7 @@ Status: **Rugi** bila laba < 0; **Sehat** bila M ≥ target; selain itu **Tipis*
 | PWA-01 | Bisa dipasang dan tetap terbuka saat offline (tambahan: UMKM sering bersinyal lemah) | Tidak ada endpoint baru; `GET` ber-token di-cache oleh service worker | `public/sw.js`, `app/manifest.ts`, `/offline`, penanda offline, kartu Pasang aplikasi di `/lainnya` dan `/pengaturan` |
 | PND-01 | Panduan singkat pengguna baru | – | `components/takar/panduan.tsx`, tombol ? di bilah atas, menu Lainnya |
 | IMP-01 | Impor bahan dari CSV | `POST /bahan/impor` (`simpan:false` pratinjau, `simpan:true` simpan) | `/bahan/impor`, tombol Impor CSV di `/bahan` |
-| ADM-01 | Template resep dan kelola pengguna | `/admin/*` (peran `admin`), `GET /template-resep`, `POST /template-resep/{id}/pakai` | `/admin`, `/admin/template`, tombol Dari template di `/produk` |
+| ADM-01 | Template resep dan kelola pengguna | `/admin/*` (peran `admin`), `GET /template-resep`, `POST /template-resep/{id}/pakai` | `/admin`, `/admin/template`, pilihan Pakai contoh resep di dialog Tambah produk `/produk` |
 
 Aturan IMP-01:
 
