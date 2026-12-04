@@ -53,7 +53,7 @@ export default function DashboardPage() {
       />
 
       {d.status.belum_ada_resep > 0 && (
-        <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-garis bg-white/60 px-3 py-2 text-sm text-teks-2">
+        <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-garis bg-permukaan/60 px-3 py-2 text-sm text-teks-2">
           <ListChecks className="h-4 w-4 shrink-0 text-arus" aria-hidden />
           <span>
             {d.status.belum_ada_resep} produk belum punya resep, jadi modalnya belum dihitung.{" "}
@@ -94,7 +94,7 @@ export default function DashboardPage() {
           <Card className="relative overflow-hidden p-4 sm:p-6">
             <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emas/15 blur-2xl" aria-hidden />
             <h2 className="relative flex items-center gap-2 text-lg font-bold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas text-laut">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emas text-dasar">
                 <Lightbulb className="h-4 w-4" aria-hidden />
               </span>
               Saran untuk Anda
@@ -124,7 +124,7 @@ export default function DashboardPage() {
       </div>
 
       <details className="group mt-6">
-        <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-garis bg-white/70 px-4 py-3 text-sm font-semibold text-arus hover:bg-buih [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-garis bg-permukaan/70 px-4 py-3 text-sm font-semibold text-arus hover:bg-buih [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Tampilkan rincian</span>
           <span className="hidden group-open:inline">Sembunyikan rincian</span>
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />

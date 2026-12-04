@@ -122,7 +122,7 @@ export function Simulation({ produk }: { produk: ProdukDetail }) {
 function ResultCard({ title, h, highlight, loading, base }: { title: string; h?: Hasil; highlight?: boolean; loading?: boolean; base?: Hasil }) {
   const diff = (a?: number, b?: number) => (a !== undefined && b !== undefined ? a - b : 0);
   return (
-    <Card className={`p-4 transition-opacity sm:p-5 ${highlight ? "border-arus bg-gradient-to-br from-arus-50 to-white ring-4 ring-arus/10" : ""} ${loading ? "opacity-70" : ""}`}>
+    <Card className={`p-4 transition-opacity sm:p-5 ${highlight ? "border-arus bg-gradient-to-br from-arus-50 to-permukaan ring-4 ring-arus/10" : ""} ${loading ? "opacity-70" : ""}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className={`text-xs font-bold uppercase tracking-wider ${highlight ? "text-arus" : "text-teks-2"}`}>{title}</h3>
         {h && <StatusBadge status={h.status} />}

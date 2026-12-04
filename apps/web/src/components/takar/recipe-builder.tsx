@@ -205,7 +205,7 @@ export function RecipeBuilder({ produk, onSaved }: { produk: ProdukDetail; onSav
         </div>
       </div>
       {err && Object.keys(err.errors).length === 0 && <p className="mt-3 text-sm text-rugi">{err.message}</p>}
-      <div className="sticky bottom-16 -mx-4 mt-4 border-t border-garis bg-white/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
+      <div className="sticky bottom-16 -mx-4 mt-4 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
         <Button className="w-full md:w-auto" size="lg" onClick={() => save.mutate()} loading={save.isPending}>
           Simpan dan hitung modal
         </Button>

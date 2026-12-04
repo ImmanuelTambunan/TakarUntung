@@ -88,7 +88,7 @@ function PenjualanView() {
 
 function Stat({ label, value, gold, tone, className = "" }: { label: string; value: string; gold?: boolean; tone?: string; className?: string }) {
   return (
-    <Card className={`relative min-w-0 overflow-hidden p-3 sm:p-4 ${gold ? "border-emas/60 bg-gradient-to-br from-emas-50 to-white" : ""} ${className}`}>
+    <Card className={`relative min-w-0 overflow-hidden p-3 sm:p-4 ${gold ? "border-emas/60 bg-gradient-to-br from-emas-50 to-permukaan" : ""} ${className}`}>
       {gold && <span className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-emas/20 blur-xl" aria-hidden />}
       <p className="text-xs font-medium text-teks-2">{label}</p>
       <p className={`truncate font-display text-lg font-bold tabular sm:text-2xl ${tone ?? "text-laut"}`}>{value}</p>

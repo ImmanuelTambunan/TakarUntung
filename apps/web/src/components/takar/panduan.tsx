@@ -187,7 +187,7 @@ export function Panduan() {
       onClick={(e) => {
         if (e.target === ref.current) tutup();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border-0 bg-white p-0 text-teks shadow-2xl backdrop:bg-laut/55 backdrop:backdrop-blur-[3px]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border-0 bg-permukaan p-0 text-teks shadow-2xl backdrop:bg-dasar/55 backdrop:backdrop-blur-[3px]"
       aria-labelledby="panduan-judul"
       aria-describedby="panduan-isi"
     >

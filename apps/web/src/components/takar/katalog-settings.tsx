@@ -39,7 +39,7 @@ export function KatalogCard({ usaha }: { usaha: Usaha }) {
 
   return (
     <Card className="overflow-hidden" id="katalog">
-      <div className="flex items-start justify-between gap-4 border-b border-garis bg-gradient-to-br from-arus-50 to-white p-4 sm:p-6">
+      <div className="flex items-start justify-between gap-4 border-b border-garis bg-gradient-to-br from-arus-50 to-permukaan p-4 sm:p-6">
         <div className="flex gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-arus text-white shadow-glow">
             <Store className="h-5 w-5" aria-hidden />

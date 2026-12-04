@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, HandCoins, Trash2, UserPlus } from "lucide-react";
+import { Download, HandCoins, Monitor, Moon, Sun, Trash2, UserPlus } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { User, Usaha } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, toNum } from "@/components/ui/field";
 import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
+import { setTema, useTema, type PilihanTema } from "@/lib/tema";
 import { InstallCard } from "@/components/pwa/install-card";
 import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
@@ -36,7 +37,7 @@ export default function PengaturanPage() {
           tabs={[
             { value: "usaha", label: "Usaha" },
             { value: "katalog", label: "Katalog online" },
-            { value: "akun", label: "Staf & data" },
+            { value: "akun", label: "Akun & tampilan" },
           ]}
         />
       </div>
@@ -45,6 +46,7 @@ export default function PengaturanPage() {
         {bagian === "katalog" && <KatalogCard usaha={usaha} />}
         {bagian === "akun" && (
           <div className="flex flex-col gap-6">
+            <TampilanCard />
             <StafCard />
             <InstallCard />
             <DataCard />
@@ -316,5 +318,41 @@ function UpahLayak({ perMenit }: { perMenit?: number | null }) {
         hari kerja 8 jam. Tenaga Anda dan staf dihitung sebagai modal, jadi upahnya ikut tertutup harga jual. Bandingkan dengan upah minimum daerah Anda.
       </p>
     </div>
+  );
+}
+
+const PILIHAN_TEMA: { value: PilihanTema; label: string; icon: typeof Sun }[] = [
+  { value: "terang", label: "Terang", icon: Sun },
+  { value: "gelap", label: "Gelap", icon: Moon },
+  { value: "sistem", label: "Ikuti HP/laptop", icon: Monitor },
+];
+
+function TampilanCard() {
+  const { pilihan } = useTema();
+  return (
+    <Card className="p-4 sm:p-5">
+      <h2 className="text-lg font-semibold">Tampilan</h2>
+      <p className="mt-1 text-sm text-teks-2">Mode gelap lebih nyaman di malam hari. Pilihan disimpan di perangkat ini.</p>
+      <div role="radiogroup" aria-label="Mode tampilan" className="mt-3 grid grid-cols-3 gap-2">
+        {PILIHAN_TEMA.map((t) => {
+          const on = pilihan === t.value;
+          return (
+            <button
+              key={t.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setTema(t.value)}
+              className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-sm font-semibold transition-colors ${
+                on ? "border-arus bg-arus-50 text-arus-700 ring-2 ring-arus/20" : "border-garis text-teks-2 hover:border-arus/40 hover:text-laut"
+              }`}
+            >
+              <t.icon className="h-5 w-5" aria-hidden />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+    </Card>
   );
 }

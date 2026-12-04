@@ -125,7 +125,7 @@ export default function ImporBahanPage() {
                 drag ? "border-arus bg-arus-50" : "border-garis hover:border-arus/50 hover:bg-buih"
               }`}
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-laut text-emas" aria-hidden>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-dasar text-emas" aria-hidden>
                 <FileSpreadsheet className="h-6 w-6" />
               </span>
               <span className="font-semibold text-laut">{berkas ? berkas.nama : "Pilih berkas CSV"}</span>

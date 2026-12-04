@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -81,7 +82,10 @@ export default function KatalogPage() {
           <path d="M0 130 C60 110 120 150 200 130 S340 110 400 130" fill="none" stroke="#F2B84B" strokeWidth="1.5" strokeDasharray="5 7" />
         </svg>
         <div className="relative mx-auto max-w-5xl px-4 pb-10 pt-6 sm:px-6 sm:pb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emas">Katalog online</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emas">Katalog online</p>
+            <TemaToggle onDark />
+          </div>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{k.usaha.nama}</h1>
           {k.usaha.kota && (
             <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-white/75">
@@ -149,12 +153,12 @@ export default function KatalogPage() {
 
       {/* Bilah pesanan menempel di bawah */}
       {jumlah > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-garis/70 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-16px_rgb(11_42_67/0.35)] backdrop-blur-xl animate-rise">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-garis/70 bg-permukaan/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-16px_rgb(11_42_67/0.35)] backdrop-blur-xl animate-rise">
           <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
             <button type="button" onClick={() => setBuka(true)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-arus-50 text-arus">
                 <ShoppingBag className="h-5 w-5" aria-hidden />
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emas px-1 text-[11px] font-bold text-laut">
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emas px-1 text-[11px] font-bold text-dasar">
                   {jumlah}
                 </span>
               </span>
@@ -169,12 +173,12 @@ export default function KatalogPage() {
       )}
 
       {buka && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-laut/40 backdrop-blur-sm sm:items-center" onClick={() => setBuka(false)}>
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-dasar/40 backdrop-blur-sm sm:items-center" onClick={() => setBuka(false)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="judul-pesanan"
-            className="w-full max-w-lg rounded-t-3xl bg-white p-5 shadow-lift animate-rise sm:rounded-3xl"
+            className="w-full max-w-lg rounded-t-3xl bg-permukaan p-5 shadow-lift animate-rise sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -217,7 +221,7 @@ export default function KatalogPage() {
 }
 
 function Stepper({ nama, n, onMinus, onPlus }: { nama: string; n: number; onMinus: () => void; onPlus: () => void }) {
-  const btn = "flex h-9 w-9 items-center justify-center rounded-lg text-laut transition-colors hover:bg-white active:scale-90";
+  const btn = "flex h-9 w-9 items-center justify-center rounded-lg text-laut transition-colors hover:bg-permukaan active:scale-90";
   return (
     <span className="inline-flex items-center gap-1 rounded-xl bg-buih p-0.5">
       <button type="button" className={btn} onClick={onMinus} aria-label={`Kurangi ${nama}`}>
@@ -262,7 +266,7 @@ function ProdukArt({ nama }: { nama: string }) {
     .join("");
   return (
     <div
-      className="relative flex h-28 items-center justify-center overflow-hidden"
+      className="relative flex h-28 items-center justify-center overflow-hidden dark:brightness-[0.62] dark:saturate-[1.6]"
       style={{ background: `linear-gradient(135deg, hsl(${hue} 45% 92%), hsl(${hue + 20} 55% 80%))` }}
       aria-hidden
     >

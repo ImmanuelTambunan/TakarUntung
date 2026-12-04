@@ -57,7 +57,7 @@ export function MarginDepth({
         </defs>
         <g clipPath={`url(#clip-${uid})`}>
           {/* kolom kosong */}
-          <rect x="0" y="0" width={dims.w} height={dims.h} fill="#EAF1F4" />
+          <rect x="0" y="0" width={dims.w} height={dims.h} className="fill-[#EAF1F4] dark:fill-[#1A3242]" />
           {/* air sampai kedalaman margin */}
           {has && (
             <rect
