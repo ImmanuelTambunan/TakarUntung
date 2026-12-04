@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Mode gelap memakai kelas .dark di <html>, dipasang skrip kecil sebelum halaman tampil. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Token desain TakarUntung — "menyelam ke dalam angka" (Bab VI PRD).
  * Laut Dalam untuk struktur, Arus untuk aksi, Emas Laba hanya untuk hal yang berhubungan dengan laba.
@@ -23,6 +26,9 @@
   --color-rugi-50: #fbe7e7;
   --color-teks: #12202d;
   --color-teks-2: #4a5b6b;
+  /* permukaan kartu/panel; dasar = biru laut tetap untuk isian gelap (sidebar, toast, teks di atas emas) */
+  --color-permukaan: #ffffff;
+  --color-dasar: #0b2a43;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -95,6 +101,31 @@
   }
 }
 
+/* Token versi gelap: nama sama, nilainya ditukar, jadi komponen tidak perlu tahu mode. */
+.dark {
+  --color-laut: #eef5fa;
+  --color-laut-700: #d5e4ee;
+  --color-laut-600: #bcd3e2;
+  --color-arus: #168a94;
+  --color-arus-700: #3fbcc6;
+  --color-arus-50: #0f3038;
+  --color-buih: #0a1824;
+  --color-garis: #233b4d;
+  --color-emas-50: #2e2614;
+  --color-sehat: #3cc48a;
+  --color-sehat-50: #0f2e22;
+  --color-tipis: #e3a646;
+  --color-tipis-50: #30260f;
+  --color-rugi: #f27a7a;
+  --color-rugi-50: #361b1d;
+  --color-teks: #e3ecf2;
+  --color-teks-2: #9db2c3;
+  --color-permukaan: #10222f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -6px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -130,8 +161,8 @@
 }
 
 @utility card {
-  background: white;
-  border: 1px solid rgb(221 230 236 / 0.8);
+  background: var(--color-permukaan);
+  border: 1px solid color-mix(in srgb, var(--color-garis) 80%, transparent);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -172,7 +203,12 @@
 }
 
 @utility skeleton-shimmer {
-  background: linear-gradient(90deg, rgb(11 42 67 / 0.05) 25%, rgb(11 42 67 / 0.1) 50%, rgb(11 42 67 / 0.05) 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-laut) 5%, transparent) 25%,
+    color-mix(in srgb, var(--color-laut) 10%, transparent) 50%,
+    color-mix(in srgb, var(--color-laut) 5%, transparent) 75%
+  );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
 }

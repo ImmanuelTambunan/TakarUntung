@@ -35,7 +35,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-garis bg-white p-0 text-teks shadow-2xl backdrop:bg-laut/50 backdrop:backdrop-blur-[2px]`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-garis bg-permukaan p-0 text-teks shadow-2xl backdrop:bg-dasar/50 backdrop:backdrop-blur-[2px]`}
       aria-labelledby="modal-title"
     >
       {open && (

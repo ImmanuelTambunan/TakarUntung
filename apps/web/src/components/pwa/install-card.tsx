@@ -13,7 +13,7 @@ export function InstallCard() {
 
   return (
     <div className="card flex flex-wrap items-center gap-3 p-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-laut text-emas" aria-hidden>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-dasar text-emas" aria-hidden>
         <Smartphone className="h-5 w-5" />
       </span>
       <div className="min-w-[12rem] flex-1">

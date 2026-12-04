@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -145,7 +146,7 @@ function SidebarFooter() {
 function TopBar() {
   const { usaha, user, isOwner } = useAuth();
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-garis/70 bg-white/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-garis/70 bg-permukaan/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <span className="md:hidden">
           <Logo className="h-8 w-8" />
@@ -159,9 +160,10 @@ function TopBar() {
         </span>
       </div>
       <div className="flex items-center gap-2">
+        <TemaToggle />
         <button
           onClick={bukaPanduan}
-          className="rounded-xl border border-garis/70 bg-white p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
+          className="rounded-xl border border-garis/70 bg-permukaan p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
           aria-label="Buka panduan singkat"
           title="Panduan singkat"
         >
@@ -216,13 +218,13 @@ function NotificationBell() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-xl border border-garis/70 bg-white p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
+        className="relative rounded-xl border border-garis/70 bg-permukaan p-2 text-teks-2 shadow-sm transition-colors hover:border-arus/40 hover:text-laut"
         aria-label={unread ? `Pemberitahuan, ${unread} belum dibaca` : "Pemberitahuan"}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rugi px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rugi px-1 text-[10px] font-bold text-white ring-2 ring-permukaan">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -231,7 +233,7 @@ function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-garis bg-white shadow-lift animate-rise">
+        <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-garis bg-permukaan shadow-lift animate-rise">
           <div className="flex items-center justify-between border-b border-garis px-4 py-3">
             <p className="font-display font-semibold text-laut">Pemberitahuan</p>
             {unread > 0 && (
@@ -277,7 +279,7 @@ function BottomNav({ isOwner, active }: { isOwner: boolean; active: (href: strin
     : [NAV[4], NAV[1], { href: "/lainnya", short: "Lainnya", icon: Menu, label: "Lainnya", owner: false }];
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-garis/70 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgb(11_42_67/0.15)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-garis/70 bg-permukaan/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgb(11_42_67/0.15)] backdrop-blur-xl md:hidden"
       aria-label="Navigasi bawah"
     >
       <ul className="flex">
@@ -320,7 +322,7 @@ function Avatar({ name, light }: { name: string; light?: boolean }) {
   return (
     <span
       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-        light ? "bg-laut text-white" : "bg-gradient-to-br from-emas to-[#e89a2c] text-laut shadow-[0_0_0_2px_rgb(255_255_255/0.15)]"
+        light ? "bg-dasar text-white" : "bg-gradient-to-br from-emas to-[#e89a2c] text-dasar shadow-[0_0_0_2px_rgb(255_255_255/0.15)]"
       }`}
       aria-hidden
     >

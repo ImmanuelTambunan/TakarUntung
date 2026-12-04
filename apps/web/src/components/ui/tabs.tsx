@@ -12,7 +12,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-garis/70 bg-white/70 p-1 shadow-sm backdrop-blur">
+    <div role="tablist" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-garis/70 bg-permukaan/70 p-1 shadow-sm backdrop-blur">
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -22,7 +22,7 @@ export function Tabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(t.value)}
             className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-all ${
-              active ? "bg-laut text-white shadow-md" : "text-teks-2 hover:bg-buih hover:text-laut"
+              active ? "bg-dasar text-white shadow-md dark:bg-arus" : "text-teks-2 hover:bg-buih hover:text-laut"
             }`}
           >
             {t.label}

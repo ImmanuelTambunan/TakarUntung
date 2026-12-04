@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import { ArrowRight, Calculator, ChefHat, Gauge, HandCoins, Smartphone, Store, Waves, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/takar/logo";
 import { ButtonLink } from "@/components/ui/button";
@@ -7,11 +8,12 @@ import { MarginDepth } from "@/components/takar/margin-depth";
 
 export default function Beranda() {
   return (
-    <div className="min-h-dvh bg-white">
-      <header className="sticky top-0 z-30 border-b border-transparent bg-white/70 backdrop-blur-xl">
+    <div className="min-h-dvh bg-permukaan">
+      <header className="sticky top-0 z-30 border-b border-transparent bg-permukaan/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Wordmark />
         <nav className="flex items-center gap-2" aria-label="Akun">
+          <TemaToggle />
           <ButtonLink href="/masuk" variant="ghost">
             Masuk
           </ButtonLink>
@@ -30,7 +32,7 @@ export default function Beranda() {
           />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-2 lg:items-center lg:pt-16">
             <div className="animate-fade-up">
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-arus/20 bg-white/80 px-3 py-1 text-sm font-semibold text-arus-700 shadow-sm">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-arus/20 bg-permukaan/80 px-3 py-1 text-sm font-semibold text-arus-700 shadow-sm">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-arus opacity-60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-arus" />
@@ -201,7 +203,7 @@ function Step({ n, icon: Icon, title, text }: { n: number; icon: React.ElementTy
       <span className="pointer-events-none absolute -right-3 -top-6 font-display text-8xl font-extrabold text-laut/[0.04]" aria-hidden>
         {n}
       </span>
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-arus to-laut text-white shadow-glow transition-transform group-hover:-rotate-6 group-hover:scale-105">
+      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-arus to-dasar text-white shadow-glow transition-transform group-hover:-rotate-6 group-hover:scale-105">
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-arus">Langkah {n}</p>

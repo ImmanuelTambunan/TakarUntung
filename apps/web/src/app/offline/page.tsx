@@ -9,7 +9,7 @@ export default function OfflinePage() {
   return (
     <main id="konten" className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-buih-soft px-6 text-center">
       <Wordmark />
-      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-laut text-emas shadow-lift">
+      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-dasar text-emas shadow-lift">
         <WifiOff className="h-8 w-8" aria-hidden />
       </span>
       <div>

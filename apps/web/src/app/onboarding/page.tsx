@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Plus } from "lucide-react";
@@ -43,9 +44,12 @@ export default function OnboardingPage() {
     <div className="min-h-dvh">
       <header className="flex items-center justify-between px-4 py-5 sm:px-8">
         <Wordmark />
-        <Button variant="ghost" size="sm" onClick={() => finish("/dashboard")} loading={selesai.isPending}>
-          Lewati
-        </Button>
+        <div className="flex items-center gap-2">
+          <TemaToggle />
+          <Button variant="ghost" size="sm" onClick={() => finish("/dashboard")} loading={selesai.isPending}>
+            Lewati
+          </Button>
+        </div>
       </header>
       <main id="konten" className="mx-auto max-w-2xl px-4 pb-16 sm:px-6">
         <ol className="mb-8 flex items-center gap-2" aria-label="Langkah onboarding">
@@ -53,7 +57,7 @@ export default function OnboardingPage() {
             <li key={s} className="flex flex-1 items-center gap-2">
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                  i < step ? "bg-arus text-white" : i === step ? "bg-laut text-white" : "bg-laut/10 text-teks-2"
+                  i < step ? "bg-arus text-white" : i === step ? "bg-dasar text-white" : "bg-laut/10 text-teks-2"
                 }`}
                 aria-current={i === step ? "step" : undefined}
               >

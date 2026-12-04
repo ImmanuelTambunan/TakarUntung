@@ -86,7 +86,7 @@ function MasukForm() {
           Masuk
         </Button>
       </form>
-      <div className="mt-6 rounded-xl border border-dashed border-garis bg-white p-4 text-sm text-teks-2">
+      <div className="mt-6 rounded-xl border border-dashed border-garis bg-permukaan p-4 text-sm text-teks-2">
         <p className="font-medium text-laut">Akun demo untuk juri (data DUMMY)</p>
         <p className="mt-1">
           Pemilik: <code className="text-laut">sari@contoh.id</code> · Staf: <code className="text-laut">dimas@contoh.id</code>

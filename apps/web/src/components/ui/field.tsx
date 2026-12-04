@@ -32,7 +32,7 @@ export function Field({ label, error, help, children, className = "" }: FieldPro
 }
 
 const inputBase =
-  "h-11 w-full rounded-xl border bg-white px-3 text-base text-teks shadow-[inset_0_1px_2px_rgb(11_42_67/0.04)] placeholder:text-teks-2/60 transition-all hover:border-teks-2/40 focus:outline-none focus:ring-4 focus:ring-arus/15 disabled:bg-buih aria-[invalid=true]:border-rugi aria-[invalid=true]:focus:ring-rugi/20";
+  "h-11 w-full rounded-xl border bg-permukaan px-3 text-base text-teks shadow-[inset_0_1px_2px_rgb(11_42_67/0.04)] placeholder:text-teks-2/60 transition-all hover:border-teks-2/40 focus:outline-none focus:ring-4 focus:ring-arus/15 disabled:bg-buih aria-[invalid=true]:border-rugi aria-[invalid=true]:focus:ring-rugi/20";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { suffix?: string; prefix?: string }>(
   function Input({ className = "", suffix, prefix, ...rest }, ref) {

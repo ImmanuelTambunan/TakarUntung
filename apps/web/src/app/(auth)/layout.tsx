@@ -1,18 +1,22 @@
 import Link from "next/link";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import { Wordmark } from "@/components/takar/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col bg-buih-soft px-4 py-6 sm:px-10">
-        <Link href="/" className="w-fit" aria-label="Kembali ke beranda">
-          <Wordmark />
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="w-fit" aria-label="Kembali ke beranda">
+            <Wordmark />
+          </Link>
+          <TemaToggle />
+        </div>
         <main id="konten" className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-md animate-fade-up">{children}</div>
         </main>
       </div>
-      <aside className="relative hidden overflow-hidden bg-laut lg:block" aria-hidden>
+      <aside className="relative hidden overflow-hidden bg-dasar lg:block" aria-hidden>
         <DepthPanel />
       </aside>
     </div>

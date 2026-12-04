@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TemaToggle } from "@/components/ui/tema-toggle";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BookOpenCheck, LayoutGrid, LogOut, ShieldCheck } from "lucide-react";
@@ -46,6 +47,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-white/70 sm:block">{user?.nama}</span>
+            <TemaToggle onDark />
             <button
               onClick={async () => {
                 await signOut();
