@@ -235,6 +235,28 @@
   }
 }
 
+/* Pergantian tema: lingkaran menyebar (View Transitions); animasi bawaan crossfade dimatikan. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+/* Cadangan untuk peramban tanpa View Transitions: warna berpindah pelan. */
+.tema-beralih,
+.tema-beralih *,
+.tema-beralih *::before,
+.tema-beralih *::after {
+  transition:
+    background-color 400ms ease,
+    border-color 400ms ease,
+    color 400ms ease,
+    fill 400ms ease,
+    box-shadow 400ms ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

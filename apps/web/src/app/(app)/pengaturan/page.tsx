@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, toNum } from "@/components/ui/field";
 import { Card, PageHeader, Skeleton } from "@/components/ui/misc";
 import { Tabs } from "@/components/ui/tabs";
-import { setTema, useTema, type PilihanTema } from "@/lib/tema";
+import { setTema, titikDari, useTema, type PilihanTema } from "@/lib/tema";
 import { InstallCard } from "@/components/pwa/install-card";
 import { rupiah } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
@@ -342,7 +342,7 @@ function TampilanCard() {
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => setTema(t.value)}
+              onClick={(e) => setTema(t.value, titikDari(e.currentTarget))}
               className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-sm font-semibold transition-colors ${
                 on ? "border-arus bg-arus-50 text-arus-700 ring-2 ring-arus/20" : "border-garis text-teks-2 hover:border-arus/40 hover:text-laut"
               }`}
