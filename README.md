@@ -32,6 +32,8 @@ Masalah yang dijawab: pelaku UMKM sering hanya menghitung bahan baku, menahan ha
 | ![Impor CSV](docs/screenshots/impor-csv.png) | ![Admin](docs/screenshots/admin.png) |
 | **Panduan pengguna baru** | **Mode offline (aplikasi terpasang)** |
 | ![Panduan singkat](docs/screenshots/panduan.png) | <img src="docs/screenshots/offline-ponsel.png" alt="Data terakhir tetap tampil saat offline" width="260"> |
+| **Mode gelap** | **Mode gelap di ponsel** |
+| ![Mode gelap](docs/screenshots/mode-gelap.png) | <img src="docs/screenshots/mode-gelap-ponsel.png" alt="Dashboard mode gelap di ponsel" width="260"> |
 
 Semua data pada tangkapan layar berlabel DUMMY.
 
@@ -110,6 +112,7 @@ Semua 13 fitur Must Have PRD, semua Should Have (penjualan, laba aktual, insight
 - **Bisa dipasang di ponsel (PWA)**: manifes, ikon, dan service worker membuat TakarUntung bisa ditambahkan ke layar utama. Saat sinyal hilang, halaman dan data terakhir yang pernah dibuka tetap tampil dengan penanda offline; menyimpan perubahan menunggu koneksi. Data tersimpan dihapus saat keluar akun. Service worker hanya aktif pada build produksi (`npm run build && npm start`).
 - **Impor bahan dari CSV**: unggah daftar belanja dari Excel atau Google Sheets (koma atau titik koma, angka `36.000` atau `36000`). Pratinjau menandai bahan baru, harga baru, yang dilewati, dan baris bergalat sebelum apa pun disimpan; harga baru untuk bahan yang sudah ada menjalankan Efek Domino. Contoh berkas: `apps/web/public/contoh-impor-bahan.csv`.
 - **Admin platform dan template resep**: akun admin melihat statistik agregat (usaha aktif, kesehatan margin seluruh UMKM, jenis usaha), menangguhkan atau membuka kembali usaha, serta mengelola template resep. Pemilik membuat produk lewat **Tambah produk → Pakai contoh resep**; bahan yang belum ada dibuat otomatis. Admin tidak dapat membuka HPP, resep, atau penjualan usaha mana pun.
+- **Mode gelap dan terang**: tombol matahari/bulan di bilah atas setiap halaman (juga katalog publik), bawaan mengikuti pengaturan HP/laptop, pilihan tersimpan di perangkat. Bisa juga dipilih di Pengaturan → Akun & tampilan.
 - **Panduan pengguna baru**: tur singkat muncul sekali setelah onboarding (pemilik: Bahan, Resep, Efek Domino, Simulasi, Katalog; staf: Penjualan), bisa dibuka lagi lewat tombol **?** di bilah atas.
 
 Rumus dan pemetaan fitur ke kode ada di [docs/analisis-sistem.md](docs/analisis-sistem.md). Token warna dan komponen ada di [docs/design-system.md](docs/design-system.md). Alur demo ada di [docs/skrip-demo.md](docs/skrip-demo.md).

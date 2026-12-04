@@ -14,6 +14,12 @@ Arah desain: **"menyelam ke dalam angka"**. Antarmuka tenang seperti laut dalam;
 | `tipis` | `#B7791F` | Status Tipis |
 | `rugi` | `#C73E3E` | Status Rugi, galat |
 | `teks` / `teks-2` | `#12202D` / `#4A5B6B` | Teks utama / sekunder |
+| `permukaan` | `#FFFFFF` | Latar kartu, panel, input, modal |
+| `dasar` | `#0B2A43` | Isian biru laut yang tetap gelap di kedua mode: toast, tooltip, teks di atas emas |
+
+### Mode gelap
+
+Kelas `.dark` di `<html>` menukar nilai token yang sama, jadi komponen tidak perlu kelas khusus. Contoh: `buih` `#0A1824`, `permukaan` `#10222F`, `garis` `#233B4D`, `laut` (judul) `#EEF5FA`, `teks` `#E3ECF2`, `teks-2` `#9DB2C3`, warna status sedikit lebih terang. Skrip kecil di `<head>` (`lib/tema.ts`) memasang kelas sebelum halaman tampil sehingga tidak berkedip. Bawaan mengikuti pengaturan HP/laptop; tombol matahari/bulan di bilah atas (aplikasi, admin, landing, masuk, katalog) dan pilihan Terang/Gelap/Ikuti HP di Pengaturan menyimpan pilihan di `localStorage` (`takaruntung.tema`). Grafik Recharts membaca palet lewat `useTema()` karena SVG tidak memakai variabel CSS.
 
 Status selalu ditampilkan dengan ikon dan teks (`StatusBadge`), tidak hanya warna.
 
